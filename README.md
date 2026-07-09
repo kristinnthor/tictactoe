@@ -12,10 +12,10 @@ with anyone over a shared link or QR code — no login, no account. Built around
   share one live session and moves sync instantly. Server-authoritative moves
   (validated in Postgres) so the game can't be cheated or desynced.
 - **Pass & play** — two players on one device, fully offline.
-- **Vs computer** — Easy / Medium / Impossible (minimax) opponent. *(in progress)*
+- **Vs computer** — Easy / Medium / Impossible (minimax) opponent that never loses.
 - **Retro LED scoreboard** — seven-segment digits that roll on every score.
-- **Bilingual** — Icelandic + English, following the device language. *(in progress)*
-- **Editable names & persistent scores** across rounds. *(in progress)*
+- **Bilingual** — Icelandic + English, following the device language, with a toggle.
+- **Editable names & persistent scores** across rounds.
 - **Installable PWA** — add to home screen, works offline, full-screen.
 - Accessible: keyboard focus, ARIA board/status, `prefers-reduced-motion` respected.
 
