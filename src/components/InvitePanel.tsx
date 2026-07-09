@@ -6,9 +6,10 @@ import { useT } from '../lib/i18n'
 interface Props {
   inviteUrl: string
   opponentPresent: boolean
+  players?: number
 }
 
-export function InvitePanel({ inviteUrl, opponentPresent }: Props) {
+export function InvitePanel({ inviteUrl, opponentPresent, players = 2 }: Props) {
   const { t } = useT()
   const [qr, setQr] = useState<string>('')
   const [copied, setCopied] = useState(false)
@@ -59,21 +60,23 @@ export function InvitePanel({ inviteUrl, opponentPresent }: Props) {
       {!opponentPresent && (
         <>
           <p className="invite__hint">
-            {t('invite.hint')
-              .split(/(\{x\}|\{o\})/g)
-              .map((part, i) =>
-                part === '{x}' ? (
-                  <b key={i} className="mark-x">
-                    X
-                  </b>
-                ) : part === '{o}' ? (
-                  <b key={i} className="mark-o">
-                    O
-                  </b>
-                ) : (
-                  <span key={i}>{part}</span>
-                ),
-              )}
+            {players > 2
+              ? t('invite.hintMulti')
+              : t('invite.hint')
+                  .split(/(\{x\}|\{o\})/g)
+                  .map((part, i) =>
+                    part === '{x}' ? (
+                      <b key={i} className="mark-x">
+                        X
+                      </b>
+                    ) : part === '{o}' ? (
+                      <b key={i} className="mark-o">
+                        O
+                      </b>
+                    ) : (
+                      <span key={i}>{part}</span>
+                    ),
+                  )}
           </p>
 
           {qr && (

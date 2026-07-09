@@ -5,16 +5,15 @@ import { LanguageToggle } from '../components/LanguageToggle'
 import { useT, type TFunc } from '../lib/i18n'
 import './AboutPage.css'
 
-/** Renders our tiny markup: <x>X</x>, <o>O</o>, <b>bold</b>. */
+/** Renders our tiny markup: <x>X</x>, <o>O</o>, <y>Y</y>, <z>Z</z>, <b>bold</b>. */
 function rich(text: string): ReactNode {
-  const parts = text.split(/(<(?:x|o|b)>.*?<\/(?:x|o|b)>)/g)
+  const parts = text.split(/(<(?:x|o|y|z|b)>.*?<\/(?:x|o|y|z|b)>)/g)
   return parts.map((part, i) => {
-    const m = part.match(/^<(x|o|b)>(.*?)<\/\1>$/)
+    const m = part.match(/^<(x|o|y|z|b)>(.*?)<\/\1>$/)
     if (!m) return <Fragment key={i}>{part}</Fragment>
     const [, tag, inner] = m
-    if (tag === 'x') return <b key={i} className="mark-x">{inner}</b>
-    if (tag === 'o') return <b key={i} className="mark-o">{inner}</b>
-    return <b key={i}>{inner}</b>
+    if (tag === 'b') return <b key={i}>{inner}</b>
+    return <b key={i} className={`mark-${tag}`}>{inner}</b>
   })
 }
 
@@ -44,7 +43,7 @@ export function AboutPage() {
       <h1 className="about__title">{t('about.title')}</h1>
       <p className="about__lede">{t('about.lede')}</p>
 
-      <Section t={t} id="rules" keys={['1', '2', '3', '4']} />
+      <Section t={t} id="rules" keys={['1', '2', '3', '4', '5']} />
       <Section t={t} id="invite" keys={['1', '2', '3', '4']} />
       <Section t={t} id="install" keys={['1', '2', '3']} />
 

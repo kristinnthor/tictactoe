@@ -1,22 +1,32 @@
 import type { Board, Mark, Variant } from './game'
 
-export type GameStatus = 'waiting' | 'playing' | 'x_won' | 'o_won' | 'draw'
+export type GameStatus = 'waiting' | 'playing' | 'won' | 'draw'
+
+/** Per-mark win tallies. */
+export type MarkScores = Record<Mark, number>
 
 /** The read-model both local and online play render from. */
 export interface GameView {
   mode: 'local' | 'online'
+  /** 2, 3 or 4. */
+  players: number
+  /** The marks in play, in turn order. */
+  marks: Mark[]
   board: Board
   turn: Mark
   status: GameStatus
+  /** Set when status is 'won'. */
+  winner: Mark | null
   winningLine: number[] | null
-  scores: { x: number; o: number; draws: number }
+  scores: MarkScores
+  draws: number
   round: number
   /** Online only: which seat this device controls. */
   mySeat: Mark | 'spectator' | null
-  /** Online only: is the opponent connected? */
+  /** Online only: are all seats filled? */
   opponentPresent: boolean
-  /** Display names for each seat; falls back to "Player X"/"Player O". */
-  names?: { x: string; o: string }
+  /** Display names per mark; falls back to "Player X" etc. */
+  names?: Partial<Record<Mark, string>>
   /** When true, the board is not interactive (e.g. the CPU is thinking). */
   inputLocked?: boolean
   /** Which variant is being played. */

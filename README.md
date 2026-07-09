@@ -8,10 +8,12 @@ with anyone over a shared link or QR code — no login, no account. Built around
 
 ## Features
 
-- **Online realtime play** — invite a friend with a link or QR code; both phones
-  share one live session and moves sync instantly. Server-authoritative moves
+- **2–4 players** — the board grows with the count (2→3×3, 3→4×4, 4→5×5) with
+  signs X, O, Y, Z. Still first to three-in-a-row. Works online and in pass & play.
+- **Online realtime play** — invite friends with a link or QR code; every phone
+  shares one live session and moves sync instantly. Server-authoritative moves
   (validated in Postgres) so the game can't be cheated or desynced.
-- **Pass & play** — two players on one device, fully offline.
+- **Pass & play** — 2–4 players on one device, fully offline.
 - **Vs computer** — Easy / Medium / Impossible (minimax) opponent that never loses.
 - **Vanishing marks** — optional variant: each player keeps only 3 marks, so
   placing a 4th removes their oldest. Works in every mode.

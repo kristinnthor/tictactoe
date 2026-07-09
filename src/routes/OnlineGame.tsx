@@ -33,7 +33,11 @@ export function OnlineGame() {
 
   const invite =
     meta.inviteUrl && view.status === 'waiting' && meta.mySeat !== 'spectator' ? (
-      <InvitePanel inviteUrl={meta.inviteUrl} opponentPresent={meta.opponentPresent} />
+      <InvitePanel
+        inviteUrl={meta.inviteUrl}
+        opponentPresent={meta.opponentPresent}
+        players={view.players}
+      />
     ) : meta.mySeat === 'spectator' ? (
       <p className="online-spectator" role="status">
         {t('online.spectator')}

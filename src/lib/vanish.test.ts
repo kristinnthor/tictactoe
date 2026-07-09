@@ -23,7 +23,7 @@ describe('play — placement and queues', () => {
   it('places a mark and records it in the player’s queue', () => {
     const res = play(newState(), 4, 'X', 'advanced')!
     expect(res.state.board[4]).toBe('X')
-    expect(res.state.xCells).toEqual([4])
+    expect(res.state.queues.X).toEqual([4])
     expect(res.removed).toBeNull()
   })
 
@@ -37,7 +37,7 @@ describe('play — placement and queues', () => {
     const start = newState()
     play(start, 0, 'X', 'advanced')
     expect(start.board[0]).toBe('')
-    expect(start.xCells).toEqual([])
+    expect(start.queues.X).toEqual([])
   })
 })
 
@@ -55,12 +55,12 @@ describe('advanced — vanishing the oldest mark', () => {
       ],
       'advanced',
     )
-    expect(s.xCells).toEqual([0, 1, 5])
+    expect(s.queues.X).toEqual([0, 1, 5])
     const res = play(s, 4, 'X', 'advanced')! // X's 4th placement
     expect(res.removed).toBe(0)
     expect(res.state.board[0]).toBe('') // oldest freed
     expect(res.state.board[4]).toBe('X')
-    expect(res.state.xCells).toEqual([1, 5, 4])
+    expect(res.state.queues.X).toEqual([1, 5, 4])
   })
 
   it('only trims the moving player — the opponent’s marks are untouched', () => {
@@ -78,7 +78,7 @@ describe('advanced — vanishing the oldest mark', () => {
     )
     const res = play(s, 4, 'X', 'advanced')! // X's 4th -> removes X's oldest (0)
     expect(res.removed).toBe(0)
-    expect(res.state.oCells).toEqual([2, 3, 7]) // O untouched
+    expect(res.state.queues.O).toEqual([2, 3, 7]) // O untouched
   })
 
   it('detects a win formed on a vanishing move', () => {
@@ -134,7 +134,7 @@ describe('classic — unchanged behavior', () => {
       ],
       'classic',
     )
-    expect(s.xCells.length).toBe(5) // no trimming in classic
+    expect(s.queues.X.length).toBe(5) // no trimming in classic
     expect(evaluateVariant(s.board, 'classic')).toEqual({ kind: 'draw' })
   })
 })

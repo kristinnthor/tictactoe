@@ -22,7 +22,7 @@ const en: Record<string, string> = {
   'home.online.sub': 'Play live over a link or QR',
   'home.online.unavailable': 'Online play unavailable',
   'home.local.label': 'Pass & play',
-  'home.local.sub': 'Two players, one phone',
+  'home.local.sub': '2–4 players, one phone',
   'home.cpu.label': 'Vs computer',
   'home.cpu.sub': 'Beat the machine',
   'home.error': 'Couldn’t start an online game. Check your connection and try again.',
@@ -34,11 +34,14 @@ const en: Record<string, string> = {
   'setup.local.title': 'Pass & play',
   'setup.cpu.title': 'Vs computer',
   'setup.yourName': 'Your name',
+  'setup.players': 'Players',
+  'setup.boardSize': '{n}×{n} board',
   'setup.playAs': 'Play as',
   'setup.xFirst': 'X moves first',
   'setup.difficulty': 'Difficulty',
   'setup.back': 'Back',
   'setup.start': 'Start',
+  'setup.createGame': 'Create game',
   'difficulty.easy': 'easy',
   'difficulty.medium': 'medium',
   'difficulty.impossible': 'impossible',
@@ -53,6 +56,7 @@ const en: Record<string, string> = {
   'game.draws.one': '{n} draw',
 
   'status.waiting': 'Waiting for a second player…',
+  'status.waitingMulti': 'Waiting for the other players…',
   'status.youWin': 'You win! 🎉',
   'status.wins': '{name} wins',
   'status.winsRound': '{name} wins the round',
@@ -70,6 +74,7 @@ const en: Record<string, string> = {
   'invite.title': 'Invite a friend',
   'invite.connected': 'Opponent connected',
   'invite.hint': 'Scan the code or share the link. You’re {x} — they’ll be {o}.',
+  'invite.hintMulti': 'Share the link or QR so everyone can join.',
   'invite.copy': 'Copy link',
   'invite.copied': 'Copied!',
   'invite.share': 'Share…',
@@ -85,6 +90,8 @@ const en: Record<string, string> = {
 
   'names.playerX': 'Player X',
   'names.playerO': 'Player O',
+  'names.playerY': 'Player Y',
+  'names.playerZ': 'Player Z',
   'names.you': 'You',
   'names.computer': 'Computer',
 
@@ -95,6 +102,7 @@ const en: Record<string, string> = {
   'about.rules.2': 'Get three of your marks in a row — across, down, or diagonally — to win the round.',
   'about.rules.3': 'If every square fills up with no three-in-a-row, it’s a draw (a “cat’s game”).',
   'about.rules.4': 'The retro scoreboard up top keeps a running tally across rounds. First to bragging rights wins.',
+  'about.rules.5': 'Play with 2–4 players — the board grows to fit (3×3, 4×4, 5×5) and the extra signs are <y>Y</y> and <z>Z</z>. Still first to three in a row.',
   'about.invite.h': 'Playing with a friend',
   'about.invite.1': 'Tap <b>Invite a friend</b> to create a game session.',
   'about.invite.2': 'Share the link, or let them scan the QR code with their phone camera.',
@@ -116,7 +124,7 @@ const is: Record<string, string> = {
   'home.online.sub': 'Spilaðu í beinni með hlekk eða QR',
   'home.online.unavailable': 'Netspilun er ekki í boði',
   'home.local.label': 'Skiptast á',
-  'home.local.sub': 'Tveir leikmenn, einn sími',
+  'home.local.sub': '2–4 leikmenn, einn sími',
   'home.cpu.label': 'Á móti tölvu',
   'home.cpu.sub': 'Sigraðu vélina',
   'home.error': 'Tókst ekki að hefja netleik. Athugaðu tenginguna og reyndu aftur.',
@@ -128,11 +136,14 @@ const is: Record<string, string> = {
   'setup.local.title': 'Skiptast á',
   'setup.cpu.title': 'Á móti tölvu',
   'setup.yourName': 'Nafnið þitt',
+  'setup.players': 'Leikmenn',
+  'setup.boardSize': '{n}×{n} borð',
   'setup.playAs': 'Spila sem',
   'setup.xFirst': 'X byrjar',
   'setup.difficulty': 'Erfiðleikastig',
   'setup.back': 'Til baka',
   'setup.start': 'Byrja',
+  'setup.createGame': 'Búa til leik',
   'difficulty.easy': 'létt',
   'difficulty.medium': 'miðlungs',
   'difficulty.impossible': 'ómögulegt',
@@ -147,6 +158,7 @@ const is: Record<string, string> = {
   'game.draws.one': '{n} jafntefli',
 
   'status.waiting': 'Bíð eftir öðrum leikmanni…',
+  'status.waitingMulti': 'Bíð eftir hinum leikmönnunum…',
   'status.youWin': 'Þú vinnur! 🎉',
   'status.wins': '{name} vinnur',
   'status.winsRound': '{name} vinnur umferðina',
@@ -164,6 +176,7 @@ const is: Record<string, string> = {
   'invite.title': 'Bjóða vini',
   'invite.connected': 'Andstæðingur tengdur',
   'invite.hint': 'Skannaðu kóðann eða deildu hlekknum. Þú ert {x} — hinn verður {o}.',
+  'invite.hintMulti': 'Deildu hlekknum eða QR svo allir geti tengst.',
   'invite.copy': 'Afrita hlekk',
   'invite.copied': 'Afritað!',
   'invite.share': 'Deila…',
@@ -179,6 +192,8 @@ const is: Record<string, string> = {
 
   'names.playerX': 'Leikmaður X',
   'names.playerO': 'Leikmaður O',
+  'names.playerY': 'Leikmaður Y',
+  'names.playerZ': 'Leikmaður Z',
   'names.you': 'Þú',
   'names.computer': 'Tölva',
 
@@ -189,6 +204,7 @@ const is: Record<string, string> = {
   'about.rules.2': 'Fáðu þrjú tákn í röð — lárétt, lóðrétt eða á ská — til að vinna umferðina.',
   'about.rules.3': 'Ef öll reit fyllast án þriggja í röð er það jafntefli.',
   'about.rules.4': 'Retró-stigataflan efst heldur utan um stigin milli umferða. Sá sem er fyrstur í mark vinnur.',
+  'about.rules.5': 'Spilaðu með 2–4 leikmönnum — borðið stækkar (3×3, 4×4, 5×5) og aukatáknin eru <y>Y</y> og <z>Z</z>. Enn þarf þrjú í röð.',
   'about.invite.h': 'Að spila með vini',
   'about.invite.1': 'Ýttu á <b>Bjóða vini</b> til að búa til leik.',
   'about.invite.2': 'Deildu hlekknum eða láttu þau skanna QR-kóðann með símamyndavélinni.',
@@ -246,7 +262,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     (key, vars) => {
       let str = catalogs[lang][key] ?? catalogs.en[key] ?? key
       if (vars) {
-        for (const [k, v] of Object.entries(vars)) str = str.replace(`{${k}}`, String(v))
+        // split/join replaces every occurrence (e.g. "{n}×{n}")
+        for (const [k, v] of Object.entries(vars)) str = str.split(`{${k}}`).join(String(v))
       }
       return str
     },

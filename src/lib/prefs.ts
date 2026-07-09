@@ -1,23 +1,28 @@
 // Local persistence for names and offline scoreboards (survives restarts).
-import type { Variant } from './game'
+import type { Mark, Variant } from './game'
 
-export interface Names {
-  x: string
-  o: string
-}
-export interface Scores {
-  x: number
-  o: number
+export type Names = Record<Mark, string>
+/** Per-mark wins plus draws. */
+export interface Tally {
+  X: number
+  O: number
+  Y: number
+  Z: number
   draws: number
 }
 
-export const DEFAULT_NAMES: Names = { x: 'Player X', o: 'Player O' }
-export const ZERO_SCORES: Scores = { x: 0, o: 0, draws: 0 }
+export const DEFAULT_NAMES: Names = {
+  X: 'Player X',
+  O: 'Player O',
+  Y: 'Player Y',
+  Z: 'Player Z',
+}
+export const ZERO_TALLY: Tally = { X: 0, O: 0, Y: 0, Z: 0, draws: 0 }
 
 const NAMES_KEY = 'ttt.names'
-// Classic keeps its original key; advanced gets its own so tallies never mix.
-const scoresKey = (mode: 'local' | 'cpu', variant: Variant = 'classic') =>
-  variant === 'advanced' ? `ttt.scores.${mode}.advanced` : `ttt.scores.${mode}`
+// Keyed by mode, player count and variant so tallies never mix.
+const scoresKey = (mode: 'local' | 'cpu', players: number, variant: Variant) =>
+  `ttt.scores.${mode}.${players}p${variant === 'advanced' ? '.adv' : ''}`
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -39,7 +44,11 @@ function write(key: string, value: unknown): void {
 export const getNames = (): Names => read(NAMES_KEY, DEFAULT_NAMES)
 export const setNames = (n: Names): void => write(NAMES_KEY, n)
 
-export const getScores = (mode: 'local' | 'cpu', variant?: Variant): Scores =>
-  read(scoresKey(mode, variant), ZERO_SCORES)
-export const setScores = (mode: 'local' | 'cpu', s: Scores, variant?: Variant): void =>
-  write(scoresKey(mode, variant), s)
+export const getScores = (mode: 'local' | 'cpu', players: number, variant: Variant): Tally =>
+  read(scoresKey(mode, players, variant), ZERO_TALLY)
+export const setScores = (
+  mode: 'local' | 'cpu',
+  players: number,
+  variant: Variant,
+  s: Tally,
+): void => write(scoresKey(mode, players, variant), s)

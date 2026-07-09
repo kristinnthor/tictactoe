@@ -6,14 +6,11 @@ import { isOnlineConfigured } from '../lib/supabase'
 import { startOnlineGame } from '../hooks/useOnlineGame'
 import { getNames, setNames, DEFAULT_NAMES } from '../lib/prefs'
 import { useT } from '../lib/i18n'
+import { marksFor, type Mark } from '../lib/game'
 import type { Difficulty } from '../lib/ai'
-import type { Mark } from '../lib/game'
 import './Home.css'
 
-type Setup = null | 'local' | 'cpu'
-
-// Treat the stored English defaults as "unset" so localized placeholders show.
-const unset = (v: string) => (v === DEFAULT_NAMES.x || v === DEFAULT_NAMES.o ? '' : v)
+type Setup = null | 'local' | 'cpu' | 'online'
 
 export function Home() {
   const navigate = useNavigate()
@@ -22,12 +19,18 @@ export function Home() {
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [advanced, setAdvanced] = useState(false)
-  const v = advanced ? '&v=advanced' : ''
 
   const stored = getNames()
-  const [nameX, setNameX] = useState(unset(stored.x))
-  const [nameO, setNameO] = useState(unset(stored.o))
-  const [you, setYou] = useState(unset(stored.x))
+  // Show localized placeholders instead of the stored English defaults.
+  const unset = (m: Mark) => (stored[m] === DEFAULT_NAMES[m] ? '' : stored[m])
+  const [players, setPlayers] = useState(2)
+  const [names, setLocalNames] = useState<Record<Mark, string>>({
+    X: unset('X'),
+    O: unset('O'),
+    Y: unset('Y'),
+    Z: unset('Z'),
+  })
+  const [you, setYou] = useState(unset('X'))
   const [mark, setMark] = useState<Mark>('X')
   const [difficulty, setDifficulty] = useState<Difficulty>('medium')
 
@@ -35,7 +38,8 @@ export function Home() {
     setError(null)
     setCreating(true)
     try {
-      navigate(`/online/${await startOnlineGame(advanced ? 'advanced' : 'classic')}`)
+      const id = await startOnlineGame(advanced ? 'advanced' : 'classic', players)
+      navigate(`/online/${id}`)
     } catch {
       setError(t('home.error'))
       setCreating(false)
@@ -43,14 +47,22 @@ export function Home() {
   }
 
   const startLocal = () => {
-    const x = nameX.trim() || t('names.playerX')
-    const o = nameO.trim() || t('names.playerO')
-    setNames({ x, o })
-    navigate(`/play?x=${encodeURIComponent(x)}&o=${encodeURIComponent(o)}${v}`)
+    const chosen = marksFor(players)
+    const merged = { ...getNames() }
+    const params = new URLSearchParams({ p: String(players) })
+    for (const m of chosen) {
+      const val = names[m].trim() || t(`names.player${m}`)
+      merged[m] = val
+      params.set(m.toLowerCase(), val)
+    }
+    if (advanced) params.set('v', 'advanced')
+    setNames(merged)
+    navigate(`/play?${params.toString()}`)
   }
 
   const startCpu = () => {
     const name = you.trim() || t('names.you')
+    const v = advanced ? '&v=advanced' : ''
     navigate(`/cpu?diff=${difficulty}&mark=${mark}&name=${encodeURIComponent(name)}${v}`)
   }
 
@@ -67,13 +79,11 @@ export function Home() {
             <button
               type="button"
               className="mode mode--online"
-              onClick={invite}
-              disabled={!isOnlineConfigured || creating}
+              onClick={() => setSetup('online')}
+              disabled={!isOnlineConfigured}
             >
               <span className="mode__icon" aria-hidden="true">⚡</span>
-              <span className="mode__label">
-                {creating ? t('home.online.starting') : t('home.online.label')}
-              </span>
+              <span className="mode__label">{t('home.online.label')}</span>
               <span className="mode__sub">
                 {isOnlineConfigured ? t('home.online.sub') : t('home.online.unavailable')}
               </span>
@@ -115,17 +125,59 @@ export function Home() {
         </>
       )}
 
+      {setup === 'online' && (
+        <form className="setup" onSubmit={(e) => { e.preventDefault(); invite() }}>
+          <h2 className="setup__title">{t('home.online.label')}</h2>
+          <fieldset className="setup__group">
+            <legend className="setup__label">{t('setup.players')}</legend>
+            <div className="segmented">
+              {[2, 3, 4].map((n) => (
+                <button type="button" key={n} className={`seg ${players === n ? 'is-on' : ''}`} onClick={() => setPlayers(n)} aria-pressed={players === n}>
+                  {n}
+                </button>
+              ))}
+            </div>
+            <span className="setup__hint">{t('setup.boardSize', { n: players + 1 })}</span>
+          </fieldset>
+          {error && <p className="home__error" role="alert">{error}</p>}
+          <div className="setup__actions">
+            <button type="button" className="btn btn--ghost" onClick={() => { setSetup(null); setError(null) }}>{t('setup.back')}</button>
+            <button type="submit" className="btn btn--primary" disabled={creating}>
+              {creating ? t('home.online.starting') : t('setup.createGame')}
+            </button>
+          </div>
+        </form>
+      )}
+
       {setup === 'local' && (
         <form className="setup" onSubmit={(e) => { e.preventDefault(); startLocal() }}>
           <h2 className="setup__title">{t('setup.local.title')}</h2>
-          <label className="setup__field">
-            <span className="setup__label mark-x">{t('names.playerX')}</span>
-            <input className="setup__input" value={nameX} maxLength={16} onChange={(e) => setNameX(e.target.value)} placeholder={t('names.playerX')} />
-          </label>
-          <label className="setup__field">
-            <span className="setup__label mark-o">{t('names.playerO')}</span>
-            <input className="setup__input" value={nameO} maxLength={16} onChange={(e) => setNameO(e.target.value)} placeholder={t('names.playerO')} />
-          </label>
+
+          <fieldset className="setup__group">
+            <legend className="setup__label">{t('setup.players')}</legend>
+            <div className="segmented">
+              {[2, 3, 4].map((n) => (
+                <button type="button" key={n} className={`seg ${players === n ? 'is-on' : ''}`} onClick={() => setPlayers(n)} aria-pressed={players === n}>
+                  {n}
+                </button>
+              ))}
+            </div>
+            <span className="setup__hint">{t('setup.boardSize', { n: players + 1 })}</span>
+          </fieldset>
+
+          {marksFor(players).map((m) => (
+            <label className="setup__field" key={m}>
+              <span className={`setup__label mark-${m.toLowerCase()}`}>{t(`names.player${m}`)}</span>
+              <input
+                className="setup__input"
+                value={names[m]}
+                maxLength={16}
+                onChange={(e) => setLocalNames((s) => ({ ...s, [m]: e.target.value }))}
+                placeholder={t(`names.player${m}`)}
+              />
+            </label>
+          ))}
+
           <div className="setup__actions">
             <button type="button" className="btn btn--ghost" onClick={() => setSetup(null)}>{t('setup.back')}</button>
             <button type="submit" className="btn btn--primary">{t('setup.start')}</button>

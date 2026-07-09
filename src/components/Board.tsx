@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './Board.css'
+import { boardSize } from '../lib/game'
 import type { Board as BoardT, GameStatus, Mark } from '../lib/types'
 
 interface Props {
@@ -23,14 +24,25 @@ function Glyph({ mark }: { mark: Mark }) {
       </svg>
     )
   }
+  if (mark === 'O') {
+    return (
+      <svg className="glyph glyph--o" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="27" />
+      </svg>
+    )
+  }
+  // Y and Z render as bold neon letters.
   return (
-    <svg className="glyph glyph--o" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="27" />
+    <svg className={`glyph glyph--${mark.toLowerCase()}`} viewBox="0 0 100 100" aria-hidden="true">
+      <text x="50" y="54" textAnchor="middle" dominantBaseline="central">
+        {mark}
+      </text>
     </svg>
   )
 }
 
 export function Board({ board, turn, status, winningLine, canPlay, onPlay, vanishingCell }: Props) {
+  const size = boardSize(board)
   const decided = status !== 'playing' && status !== 'waiting'
   const win = winningLine ?? []
 
@@ -39,7 +51,7 @@ export function Board({ board, turn, status, winningLine, canPlay, onPlay, vanis
   const [fading, setFading] = useState<{ index: number; mark: Mark }[]>([])
   useEffect(() => {
     const gone: { index: number; mark: Mark }[] = []
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < board.length; i++) {
       if (prev.current[i] !== '' && board[i] === '') {
         gone.push({ index: i, mark: prev.current[i] as Mark })
       }
@@ -56,7 +68,11 @@ export function Board({ board, turn, status, winningLine, canPlay, onPlay, vanis
 
   return (
     <div
-      className={`board board--turn-${turn.toLowerCase()} ${decided ? 'is-decided' : ''}`}
+      className={`board board--turn-${turn.toLowerCase()} board--n${size} ${decided ? 'is-decided' : ''}`}
+      style={{
+        gridTemplateColumns: `repeat(${size}, 1fr)`,
+        gridTemplateRows: `repeat(${size}, 1fr)`,
+      }}
       role="grid"
       aria-label="Tic tac toe board"
     >
@@ -66,8 +82,8 @@ export function Board({ board, turn, status, winningLine, canPlay, onPlay, vanis
         const interactive = canPlay && !filled && status === 'playing'
         const isVanishing = vanishingCell === i && filled
         const fade = fading.find((x) => x.index === i)
-        const row = Math.floor(i / 3) + 1
-        const col = (i % 3) + 1
+        const row = Math.floor(i / size) + 1
+        const col = (i % size) + 1
         return (
           <button
             key={i}
@@ -106,19 +122,19 @@ export function Board({ board, turn, status, winningLine, canPlay, onPlay, vanis
           </button>
         )
       })}
-      {win.length > 0 && <WinStrike line={win} />}
+      {win.length > 0 && <WinStrike line={win} size={size} />}
     </div>
   )
 }
 
 /** A neon sweep drawn across the three winning cells. */
-function WinStrike({ line }: { line: number[] }) {
+function WinStrike({ line, size }: { line: number[]; size: number }) {
   const center = (i: number) => ({
-    x: ((i % 3) + 0.5) * (100 / 3),
-    y: (Math.floor(i / 3) + 0.5) * (100 / 3),
+    x: ((i % size) + 0.5) * (100 / size),
+    y: (Math.floor(i / size) + 0.5) * (100 / size),
   })
   const a = center(line[0])
-  const b = center(line[2])
+  const b = center(line[line.length - 1])
   return (
     <svg className="win-strike" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />

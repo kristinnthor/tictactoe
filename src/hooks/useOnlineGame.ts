@@ -10,7 +10,8 @@ import {
   type GameRow,
   type Seat,
 } from '../lib/onlineSession'
-import type { GameActions, GameView } from '../lib/types'
+import { boardSize, marksFor, type Mark } from '../lib/game'
+import type { GameActions, GameStatus, GameView, MarkScores } from '../lib/types'
 
 export interface OnlineMeta {
   loading: boolean
@@ -20,31 +21,59 @@ export interface OnlineMeta {
   inviteUrl: string | null
 }
 
+const seatPlayer = (row: GameRow, m: Mark): string | null | undefined =>
+  ({ X: row.x_player, O: row.o_player, Y: row.y_player, Z: row.z_player })[m]
+const seatCells = (row: GameRow, m: Mark): number[] =>
+  ({ X: row.x_cells, O: row.o_cells, Y: row.y_cells, Z: row.z_cells })[m] ?? []
+
 function rowToView(row: GameRow, mySeat: Seat | null): GameView {
+  const players = row.players ?? boardSize(row.board) - 1
+  const marks = marksFor(players)
+
+  const status: GameStatus = row.status.endsWith('_won')
+    ? 'won'
+    : (row.status as GameStatus)
+  const winner: Mark | null = row.status.endsWith('_won')
+    ? (row.status[0].toUpperCase() as Mark)
+    : null
+
+  const scores: MarkScores = {
+    X: row.x_score,
+    O: row.o_score,
+    Y: row.y_score ?? 0,
+    Z: row.z_score ?? 0,
+  }
+
   // The mark about to vanish belongs to the current mover once they hold 3.
-  const queue = row.turn === 'X' ? row.x_cells : row.o_cells
+  const queue = seatCells(row, row.turn)
   const vanishingCell =
-    row.variant === 'advanced' && row.status === 'playing' && (queue?.length ?? 0) >= 3
-      ? queue[0]
-      : null
+    row.variant === 'advanced' && status === 'playing' && queue.length >= 3 ? queue[0] : null
+
   return {
     mode: 'online',
+    players,
+    marks,
     board: row.board,
     turn: row.turn,
-    status: row.status,
+    status,
+    winner,
     winningLine: row.winning_line,
-    scores: { x: row.x_score, o: row.o_score, draws: row.draws },
+    scores,
+    draws: row.draws,
     round: row.round,
     mySeat,
-    opponentPresent: Boolean(row.x_player && row.o_player),
+    opponentPresent: marks.every((m) => Boolean(seatPlayer(row, m))),
     variant: row.variant,
     vanishingCell,
   }
 }
 
 /** Create a fresh online session and return its id. */
-export async function startOnlineGame(variant: 'classic' | 'advanced' = 'classic'): Promise<string> {
-  return createGame(getPlayerId(), variant)
+export async function startOnlineGame(
+  variant: 'classic' | 'advanced' = 'classic',
+  players = 2,
+): Promise<string> {
+  return createGame(getPlayerId(), variant, players)
 }
 
 export function useOnlineGame(gameId: string): {
@@ -106,7 +135,7 @@ export function useOnlineGame(gameId: string): {
     loading: !row && !error,
     error,
     mySeat,
-    opponentPresent: Boolean(row?.x_player && row?.o_player),
+    opponentPresent: view?.opponentPresent ?? false,
     // BASE_URL ends with '/', so this covers both root and subpath deploys.
     inviteUrl:
       typeof window !== 'undefined'

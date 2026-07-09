@@ -30,6 +30,10 @@
   --x-glow: rgba(255, 61, 127, 0.55);
   --o: #00e5d4;
   --o-glow: rgba(0, 229, 212, 0.5);
+  --y: #a16bff;
+  --y-glow: rgba(161, 107, 255, 0.55);
+  --z: #ff9f1c;
+  --z-glow: rgba(255, 159, 28, 0.5);
 
   /* --- LED scoreboard + accents --- */
   --led: #ffb300;
@@ -108,6 +112,12 @@ a {
 }
 .mark-o {
   color: var(--o);
+}
+.mark-y {
+  color: var(--y);
+}
+.mark-z {
+  color: var(--z);
 }
 
 button {
