@@ -1,12 +1,13 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { applyMove, emptyBoard, evaluate, nextTurn } from '../lib/game'
 import type { Board, Mark } from '../lib/game'
 import type { GameActions, GameStatus, GameView } from '../lib/types'
+import { getScores, setScores, ZERO_SCORES, type Names, type Scores } from '../lib/prefs'
 
 interface LocalState {
   board: Board
   turn: Mark
-  scores: { x: number; o: number; draws: number }
+  scores: Scores
   round: number
 }
 
@@ -17,14 +18,18 @@ function statusOf(board: Board): GameStatus {
   return 'playing'
 }
 
-/** Pass-and-play controller: both players share one device. */
-export function useLocalGame(): { view: GameView; actions: GameActions } {
+/** Pass-and-play controller: both players share one device. Scores persist. */
+export function useLocalGame(names?: Names): { view: GameView; actions: GameActions } {
   const [state, setState] = useState<LocalState>(() => ({
     board: emptyBoard(),
     turn: 'X',
-    scores: { x: 0, o: 0, draws: 0 },
+    scores: getScores('local'),
     round: 1,
   }))
+
+  useEffect(() => {
+    setScores('local', state.scores)
+  }, [state.scores])
 
   const play = useCallback((cell: number) => {
     setState((s) => {
@@ -51,10 +56,13 @@ export function useLocalGame(): { view: GameView; actions: GameActions } {
     setState((s) => ({
       ...s,
       board: emptyBoard(),
-      // Alternate who starts each round for fairness.
-      turn: s.round % 2 === 1 ? 'O' : 'X',
+      turn: s.round % 2 === 1 ? 'O' : 'X', // alternate who starts
       round: s.round + 1,
     }))
+  }, [])
+
+  const resetScores = useCallback(() => {
+    setState((s) => ({ ...s, scores: { ...ZERO_SCORES } }))
   }, [])
 
   const view = useMemo<GameView>(() => {
@@ -70,8 +78,9 @@ export function useLocalGame(): { view: GameView; actions: GameActions } {
       round: state.round,
       mySeat: null,
       opponentPresent: true,
+      names,
     }
-  }, [state])
+  }, [state, names])
 
-  return { view, actions: { play, rematch } }
+  return { view, actions: { play, rematch, resetScores } }
 }

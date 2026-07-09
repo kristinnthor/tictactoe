@@ -6,6 +6,13 @@ interface Props {
   turn: Mark
   status: GameStatus
   round: number
+  names?: { x: string; o: string }
+}
+
+/** Keep long names from breaking the compact LED layout. */
+function short(name: string, fallback: string): string {
+  if (!name) return fallback
+  return name.length > 10 ? `${name.slice(0, 9)}…` : name
 }
 
 /** A single seven-segment readout with a dim "ghost 88" behind the live value. */
@@ -24,7 +31,7 @@ function Led({ value, tone }: { value: number; tone: 'x' | 'o' }) {
   )
 }
 
-export function Scoreboard({ scores, turn, status, round }: Props) {
+export function Scoreboard({ scores, turn, status, round, names }: Props) {
   const live = status === 'playing'
   // Seven-segment displays can only render a subset of letters, so keep the
   // readout to segment-safe words; the Bungee status line carries the result.
@@ -41,7 +48,7 @@ export function Scoreboard({ scores, turn, status, round }: Props) {
     <div className="scoreboard" role="group" aria-label="Scoreboard">
       <div className="scoreboard__screen">
         <div className={`side side--x ${live && turn === 'X' ? 'is-active' : ''}`}>
-          <span className="side__tag">P1 · X</span>
+          <span className="side__tag">{names ? short(names.x, 'X') : 'P1 · X'}</span>
           <Led value={scores.x} tone="x" />
         </div>
 
@@ -56,7 +63,7 @@ export function Scoreboard({ scores, turn, status, round }: Props) {
         </div>
 
         <div className={`side side--o ${live && turn === 'O' ? 'is-active' : ''}`}>
-          <span className="side__tag">O · P2</span>
+          <span className="side__tag">{names ? short(names.o, 'O') : 'O · P2'}</span>
           <Led value={scores.o} tone="o" />
         </div>
       </div>

@@ -15,12 +15,18 @@ export interface GameView {
   mySeat: Mark | 'spectator' | null
   /** Online only: is the opponent connected? */
   opponentPresent: boolean
+  /** Display names for each seat; falls back to "Player X"/"Player O". */
+  names?: { x: string; o: string }
+  /** When true, the board is not interactive (e.g. the CPU is thinking). */
+  inputLocked?: boolean
 }
 
 /** Actions the view can invoke. */
 export interface GameActions {
   play: (cell: number) => void
   rematch: () => void
+  /** Offline modes only: clear the persisted scoreboard. */
+  resetScores?: () => void
 }
 
 export type { Board, Mark }

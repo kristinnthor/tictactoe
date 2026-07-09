@@ -38,8 +38,15 @@
 
 .screen__controls {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--step);
   min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+}
+.screen__confirm {
+  display: flex;
+  gap: var(--step);
   align-items: center;
 }
 
