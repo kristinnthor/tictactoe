@@ -1,4 +1,5 @@
 import './Scoreboard.css'
+import { useT } from '../lib/i18n'
 import type { GameStatus, Mark } from '../lib/types'
 
 interface Props {
@@ -32,17 +33,18 @@ function Led({ value, tone }: { value: number; tone: 'x' | 'o' }) {
 }
 
 export function Scoreboard({ scores, turn, status, round, names }: Props) {
+  const { t } = useT()
   const live = status === 'playing'
   // Seven-segment displays can only render a subset of letters, so keep the
   // readout to segment-safe words; the Bungee status line carries the result.
   const readout =
     status === 'draw'
-      ? 'tied'
+      ? t('led.tied')
       : status === 'waiting'
-        ? 'stand by'
+        ? t('led.standby')
         : status === 'x_won' || status === 'o_won'
-          ? 'round done'
-          : `round ${round}`
+          ? t('led.roundDone')
+          : t('led.round', { n: round })
 
   return (
     <div className="scoreboard" role="group" aria-label="Scoreboard">
@@ -58,7 +60,7 @@ export function Scoreboard({ scores, turn, status, round, names }: Props) {
             {readout}
           </span>
           <span className="scoreboard__draws">
-            {scores.draws} draw{scores.draws === 1 ? '' : 's'}
+            {t(scores.draws === 1 ? 'game.draws.one' : 'game.draws', { n: scores.draws })}
           </span>
         </div>
 

@@ -64,9 +64,15 @@
   color: var(--o) !important;
 }
 
+.about__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--step) * 2);
+  margin-top: var(--step);
+}
 .about__back {
   display: inline-block;
-  margin-top: var(--step);
   font-family: var(--font-display);
   font-size: 0.85rem;
   color: var(--o);

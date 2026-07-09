@@ -58,7 +58,7 @@ export function useOnlineGame(gameId: string): {
       try {
         const existing = await fetchGame(gameId)
         if (!existing) {
-          if (active) setError('That game session no longer exists.')
+          if (active) setError('online.notFound')
           return
         }
         const seat = await joinGame(gameId, playerId.current)
@@ -66,8 +66,8 @@ export function useOnlineGame(gameId: string): {
         if (!active) return
         setMySeat(seat)
         setRow(fresh ?? existing)
-      } catch (e) {
-        if (active) setError(e instanceof Error ? e.message : 'Could not join the game.')
+      } catch {
+        if (active) setError('online.joinError')
       }
     })()
 
@@ -83,17 +83,13 @@ export function useOnlineGame(gameId: string): {
 
   const play = useCallback(
     (cell: number) => {
-      makeMove(gameId, playerId.current, cell).catch((e) =>
-        setError(e instanceof Error ? e.message : 'Move failed.'),
-      )
+      makeMove(gameId, playerId.current, cell).catch(() => setError('online.joinError'))
     },
     [gameId],
   )
 
   const rematch = useCallback(() => {
-    rematchGame(gameId).catch((e) =>
-      setError(e instanceof Error ? e.message : 'Could not restart.'),
-    )
+    rematchGame(gameId).catch(() => setError('online.joinError'))
   }, [gameId])
 
   const view = useMemo(() => (row ? rowToView(row, mySeat) : null), [row, mySeat])
