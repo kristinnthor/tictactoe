@@ -24,3 +24,6 @@ vite.config.d.ts
 .DS_Store
 *.log
 npm-debug.log*
+
+# Vite dev cache
+.vite/
