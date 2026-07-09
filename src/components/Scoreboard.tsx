@@ -1,0 +1,65 @@
+import './Scoreboard.css'
+import type { GameStatus, Mark } from '../lib/types'
+
+interface Props {
+  scores: { x: number; o: number; draws: number }
+  turn: Mark
+  status: GameStatus
+  round: number
+}
+
+/** A single seven-segment readout with a dim "ghost 88" behind the live value. */
+function Led({ value, tone }: { value: number; tone: 'x' | 'o' }) {
+  const text = String(Math.min(value, 99)).padStart(2, '0')
+  return (
+    <span className={`led led--${tone}`}>
+      <span className="led__ghost" aria-hidden="true">
+        88
+      </span>
+      {/* keyed so React remounts and the roll animation replays on score change */}
+      <span className="led__value" key={value}>
+        {text}
+      </span>
+    </span>
+  )
+}
+
+export function Scoreboard({ scores, turn, status, round }: Props) {
+  const live = status === 'playing'
+  // Seven-segment displays can only render a subset of letters, so keep the
+  // readout to segment-safe words; the Bungee status line carries the result.
+  const readout =
+    status === 'draw'
+      ? 'tied'
+      : status === 'waiting'
+        ? 'stand by'
+        : status === 'x_won' || status === 'o_won'
+          ? 'round done'
+          : `round ${round}`
+
+  return (
+    <div className="scoreboard" role="group" aria-label="Scoreboard">
+      <div className="scoreboard__screen">
+        <div className={`side side--x ${live && turn === 'X' ? 'is-active' : ''}`}>
+          <span className="side__tag">P1 · X</span>
+          <Led value={scores.x} tone="x" />
+        </div>
+
+        <div className="scoreboard__center">
+          <span className="scoreboard__vs">VS</span>
+          <span className="scoreboard__readout" aria-live="polite">
+            {readout}
+          </span>
+          <span className="scoreboard__draws">
+            {scores.draws} draw{scores.draws === 1 ? '' : 's'}
+          </span>
+        </div>
+
+        <div className={`side side--o ${live && turn === 'O' ? 'is-active' : ''}`}>
+          <span className="side__tag">O · P2</span>
+          <Led value={scores.o} tone="o" />
+        </div>
+      </div>
+    </div>
+  )
+}

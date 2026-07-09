@@ -1,0 +1,92 @@
+.screen {
+  width: min(100%, 460px);
+  margin: 0 auto;
+  padding: calc(var(--step) * 2.5) calc(var(--step) * 2) calc(var(--step) * 5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--step) * 2.25);
+  min-height: 100dvh;
+  padding-top: max(calc(var(--step) * 2.5), env(safe-area-inset-top));
+  padding-bottom: max(calc(var(--step) * 5), env(safe-area-inset-bottom));
+}
+
+.screen__marquee {
+  margin-top: calc(var(--step) * 0.5);
+  animation: power-on 0.6s var(--ease-out) both;
+}
+
+.status {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  text-align: center;
+  min-height: 1.2em;
+}
+.status--x {
+  color: var(--x);
+  text-shadow: 0 0 12px var(--x-glow);
+}
+.status--o {
+  color: var(--o);
+  text-shadow: 0 0 12px var(--o-glow);
+}
+.status--neutral {
+  color: var(--ink-dim);
+}
+
+.screen__controls {
+  display: flex;
+  gap: var(--step);
+  min-height: 2.75rem;
+  align-items: center;
+}
+
+.btn {
+  border: none;
+  border-radius: 999px;
+  padding: 0.8em 1.6em;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  transition: transform 0.12s var(--ease-pop), box-shadow 0.2s, background 0.2s;
+}
+.btn--primary {
+  background: var(--pop);
+  color: var(--cabinet-deep);
+  box-shadow: 0 0 20px rgba(254, 228, 64, 0.4), 0 5px 0 #b39b00;
+}
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 28px rgba(254, 228, 64, 0.6), 0 7px 0 #b39b00;
+}
+.btn--primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 20px rgba(254, 228, 64, 0.4), 0 1px 0 #b39b00;
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--ink-dim);
+  box-shadow: inset 0 0 0 1.5px var(--hairline);
+}
+.btn--ghost:hover {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--o);
+}
+
+@keyframes power-on {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+    filter: brightness(3) blur(3px);
+  }
+  40% {
+    opacity: 1;
+    filter: brightness(1.4);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+}

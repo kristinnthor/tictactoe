@@ -1,0 +1,60 @@
+.wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--step) * 0.75);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 7vw, 2.1rem);
+  line-height: 1;
+  position: relative;
+}
+
+.wordmark__word {
+  display: inline-block;
+  padding: 0.28em 0.4em;
+  border-radius: 10px;
+  transform: rotate(-3deg);
+  color: var(--cabinet-deep);
+}
+.wordmark__word:nth-child(2) {
+  transform: rotate(2deg) translateY(-2px);
+}
+.wordmark__word:nth-child(3) {
+  transform: rotate(-1.5deg);
+}
+.wordmark__word--x {
+  background: var(--x);
+  box-shadow: 0 0 18px var(--x-glow), 0 4px 0 #b31a52;
+}
+.wordmark__word--o {
+  background: var(--o);
+  box-shadow: 0 0 18px var(--o-glow), 0 4px 0 #048f83;
+}
+.wordmark__word--p {
+  background: var(--pop);
+  box-shadow: 0 0 18px rgba(254, 228, 64, 0.5), 0 4px 0 #b39b00;
+}
+
+.wordmark__badge {
+  position: absolute;
+  right: -6px;
+  top: -10px;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--panel-raised);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  text-decoration: none;
+  transform: rotate(6deg);
+  transition: transform 0.15s var(--ease-pop), background 0.15s;
+}
+.wordmark__badge:hover {
+  transform: rotate(0) scale(1.08);
+  background: var(--panel);
+}

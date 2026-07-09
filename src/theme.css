@@ -1,0 +1,128 @@
+/* ============================================================
+   ARCADE CABINET — design tokens
+   The whole visual identity derives from these values.
+   ============================================================ */
+
+/* Authentic seven-segment face for the LED scoreboard (the signature).
+   Falls back to a monospace so digits still read if the CDN is offline. */
+@font-face {
+  font-family: 'DSEG7 Classic';
+  src:
+    url('https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2')
+      format('woff2'),
+    url('https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff')
+      format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* --- Cabinet surfaces (deep aubergine, never pure black) --- */
+  --cabinet: #1a0b2e;
+  --cabinet-deep: #12071f;
+  --panel: #2d1b4e;
+  --panel-raised: #3a2463;
+  --hairline: #4a2f78;
+
+  /* --- Players --- */
+  --x: #ff3d7f;
+  --x-glow: rgba(255, 61, 127, 0.55);
+  --o: #00e5d4;
+  --o-glow: rgba(0, 229, 212, 0.5);
+
+  /* --- LED scoreboard + accents --- */
+  --led: #ffb300;
+  --led-hot: #ff7a1a;
+  --led-off: rgba(255, 179, 0, 0.09);
+  --pop: #fee440;
+
+  /* --- Text --- */
+  --ink: #ede6ff;
+  --ink-dim: #a99fc9;
+  --ink-faint: #6f6494;
+
+  /* --- Type --- */
+  --font-display: 'Bungee', system-ui, sans-serif;
+  --font-ui: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-led: 'DSEG7 Classic', 'Courier New', monospace;
+
+  /* --- Scale --- */
+  --step: 8px;
+  --radius: 18px;
+  --radius-sm: 12px;
+
+  /* --- Motion --- */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background:
+    radial-gradient(120% 80% at 50% -10%, #2a1250 0%, transparent 60%),
+    radial-gradient(90% 60% at 100% 110%, #241141 0%, transparent 55%),
+    var(--cabinet);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Subtle scanline atmosphere over the whole cabinet */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.045) 3px
+  );
+  mix-blend-mode: multiply;
+}
+
+a {
+  color: var(--o);
+  text-underline-offset: 3px;
+}
+
+button {
+  font-family: var(--font-ui);
+  cursor: pointer;
+}
+
+/* Consistent, visible keyboard focus everywhere */
+:focus-visible {
+  outline: 3px solid var(--pop);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  body::after {
+    display: none;
+  }
+}
