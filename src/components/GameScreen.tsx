@@ -6,7 +6,7 @@ import { Scoreboard } from './Scoreboard'
 import { Board } from './Board'
 import { celebrate } from '../lib/celebrate'
 import { useT, type TFunc } from '../lib/i18n'
-import type { GameActions, GameView } from '../lib/types'
+import type { GameActions, GameView, Mark } from '../lib/types'
 
 interface Props {
   view: GameView
@@ -15,45 +15,38 @@ interface Props {
   invite?: ReactNode
 }
 
-function statusMessage(view: GameView, t: TFunc): { text: string; tone: 'x' | 'o' | 'neutral' } {
-  const { status, turn, mode, mySeat, names } = view
-  const mine = (m: 'X' | 'O') => mode === 'online' && mySeat === m
-  const nameOf = (m: 'X' | 'O') => (names ? names[m === 'X' ? 'x' : 'o'] : m)
-  const toneOf = (m: 'X' | 'O') => (m === 'X' ? 'x' : 'o') as 'x' | 'o'
+type Tone = 'x' | 'o' | 'y' | 'z' | 'neutral'
+
+function statusMessage(view: GameView, t: TFunc): { text: string; tone: Tone } {
+  const { status, turn, mode, mySeat, names, winner } = view
+  const tone = (m: Mark): Tone => m.toLowerCase() as Tone
+  const nameOf = (m: Mark) => names?.[m] ?? m
+  const mine = (m: Mark) => mode === 'online' && mySeat === m
 
   switch (status) {
     case 'waiting':
       return { text: t('status.waiting'), tone: 'neutral' }
-    case 'x_won':
-      return {
-        text:
-          mode === 'online'
-            ? mine('X')
-              ? t('status.youWin')
-              : t('status.wins', { name: nameOf('X') })
-            : t('status.winsRound', { name: nameOf('X') }),
-        tone: 'x',
-      }
-    case 'o_won':
-      return {
-        text:
-          mode === 'online'
-            ? mine('O')
-              ? t('status.youWin')
-              : t('status.wins', { name: nameOf('O') })
-            : t('status.winsRound', { name: nameOf('O') }),
-        tone: 'o',
-      }
+    case 'won': {
+      const w = winner ?? turn
+      const text =
+        mode === 'online'
+          ? mine(w)
+            ? t('status.youWin')
+            : t('status.wins', { name: nameOf(w) })
+          : t('status.winsRound', { name: nameOf(w) })
+      return { text, tone: tone(w) }
+    }
     case 'draw':
       return { text: t('status.draw'), tone: 'neutral' }
     default: {
       if (mode === 'online') {
-        if (mySeat === 'spectator') return { text: t('status.toMove', { name: turn }), tone: toneOf(turn) }
+        if (mySeat === 'spectator')
+          return { text: t('status.toMove', { name: nameOf(turn) }), tone: tone(turn) }
         return mine(turn)
-          ? { text: t('status.yourMove'), tone: toneOf(turn) }
-          : { text: t('status.opponentMove'), tone: toneOf(turn) }
+          ? { text: t('status.yourMove'), tone: tone(turn) }
+          : { text: t('status.opponentMove'), tone: tone(turn) }
       }
-      return { text: t('status.playerMove', { name: nameOf(turn) }), tone: toneOf(turn) }
+      return { text: t('status.playerMove', { name: nameOf(turn) }), tone: tone(turn) }
     }
   }
 }
@@ -65,21 +58,20 @@ export function GameScreen({ view, actions, invite }: Props) {
 
   useEffect(() => {
     if (prev.current !== view.status) {
-      if (view.status === 'x_won') celebrate('X')
-      if (view.status === 'o_won') celebrate('O')
+      if (view.status === 'won' && view.winner) celebrate(view.winner)
       prev.current = view.status
     }
-  }, [view.status])
+  }, [view.status, view.winner])
 
-  const decided = view.status === 'x_won' || view.status === 'o_won' || view.status === 'draw'
+  const decided = view.status === 'won' || view.status === 'draw'
   const canPlay =
     view.mode === 'local'
       ? !view.inputLocked
-      : view.mySeat === 'X' || view.mySeat === 'O'
+      : view.mySeat && view.mySeat !== 'spectator'
         ? view.mySeat === view.turn
         : false
   const msg = statusMessage(view, t)
-  const hasScores = view.scores.x + view.scores.o + view.scores.draws > 0
+  const hasScores = view.marks.reduce((a, m) => a + view.scores[m], 0) + view.draws > 0
 
   return (
     <main className="screen">
@@ -88,7 +80,9 @@ export function GameScreen({ view, actions, invite }: Props) {
       </header>
 
       <Scoreboard
+        marks={view.marks}
         scores={view.scores}
+        draws={view.draws}
         turn={view.turn}
         status={view.status}
         round={view.round}
@@ -99,9 +93,7 @@ export function GameScreen({ view, actions, invite }: Props) {
         {msg.text}
       </p>
 
-      {view.variant === 'advanced' && (
-        <p className="screen__hint">{t('advanced.hint')}</p>
-      )}
+      {view.variant === 'advanced' && <p className="screen__hint">{t('advanced.hint')}</p>}
 
       <Board
         board={view.board}

@@ -32,6 +32,14 @@
   color: var(--o);
   text-shadow: 0 0 12px var(--o-glow);
 }
+.status--y {
+  color: var(--y);
+  text-shadow: 0 0 12px var(--y-glow);
+}
+.status--z {
+  color: var(--z);
+  text-shadow: 0 0 12px var(--z-glow);
+}
 .status--neutral {
   color: var(--ink-dim);
 }

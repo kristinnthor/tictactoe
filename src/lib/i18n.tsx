@@ -22,7 +22,7 @@ const en: Record<string, string> = {
   'home.online.sub': 'Play live over a link or QR',
   'home.online.unavailable': 'Online play unavailable',
   'home.local.label': 'Pass & play',
-  'home.local.sub': 'Two players, one phone',
+  'home.local.sub': '2–4 players, one phone',
   'home.cpu.label': 'Vs computer',
   'home.cpu.sub': 'Beat the machine',
   'home.error': 'Couldn’t start an online game. Check your connection and try again.',
@@ -34,6 +34,8 @@ const en: Record<string, string> = {
   'setup.local.title': 'Pass & play',
   'setup.cpu.title': 'Vs computer',
   'setup.yourName': 'Your name',
+  'setup.players': 'Players',
+  'setup.boardSize': '{n}×{n} board',
   'setup.playAs': 'Play as',
   'setup.xFirst': 'X moves first',
   'setup.difficulty': 'Difficulty',
@@ -85,6 +87,8 @@ const en: Record<string, string> = {
 
   'names.playerX': 'Player X',
   'names.playerO': 'Player O',
+  'names.playerY': 'Player Y',
+  'names.playerZ': 'Player Z',
   'names.you': 'You',
   'names.computer': 'Computer',
 
@@ -116,7 +120,7 @@ const is: Record<string, string> = {
   'home.online.sub': 'Spilaðu í beinni með hlekk eða QR',
   'home.online.unavailable': 'Netspilun er ekki í boði',
   'home.local.label': 'Skiptast á',
-  'home.local.sub': 'Tveir leikmenn, einn sími',
+  'home.local.sub': '2–4 leikmenn, einn sími',
   'home.cpu.label': 'Á móti tölvu',
   'home.cpu.sub': 'Sigraðu vélina',
   'home.error': 'Tókst ekki að hefja netleik. Athugaðu tenginguna og reyndu aftur.',
@@ -128,6 +132,8 @@ const is: Record<string, string> = {
   'setup.local.title': 'Skiptast á',
   'setup.cpu.title': 'Á móti tölvu',
   'setup.yourName': 'Nafnið þitt',
+  'setup.players': 'Leikmenn',
+  'setup.boardSize': '{n}×{n} borð',
   'setup.playAs': 'Spila sem',
   'setup.xFirst': 'X byrjar',
   'setup.difficulty': 'Erfiðleikastig',
@@ -179,6 +185,8 @@ const is: Record<string, string> = {
 
   'names.playerX': 'Leikmaður X',
   'names.playerO': 'Leikmaður O',
+  'names.playerY': 'Leikmaður Y',
+  'names.playerZ': 'Leikmaður Z',
   'names.you': 'Þú',
   'names.computer': 'Tölva',
 
@@ -246,7 +254,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     (key, vars) => {
       let str = catalogs[lang][key] ?? catalogs.en[key] ?? key
       if (vars) {
-        for (const [k, v] of Object.entries(vars)) str = str.replace(`{${k}}`, String(v))
+        // split/join replaces every occurrence (e.g. "{n}×{n}")
+        for (const [k, v] of Object.entries(vars)) str = str.split(`{${k}}`).join(String(v))
       }
       return str
     },
