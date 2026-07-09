@@ -1,0 +1,95 @@
+.invite {
+  width: 100%;
+  max-width: 340px;
+  padding: calc(var(--step) * 2.25);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, rgba(58, 36, 99, 0.55), rgba(45, 27, 78, 0.4));
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--step) * 1.5);
+  text-align: center;
+}
+.invite--connected {
+  border-color: var(--o);
+  box-shadow: 0 0 22px var(--o-glow);
+}
+
+.invite__head {
+  display: flex;
+  align-items: center;
+  gap: var(--step);
+}
+.invite__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--led);
+  box-shadow: 0 0 8px var(--led);
+  animation: blink 1.1s steps(2, start) infinite;
+}
+.invite__dot.is-on {
+  background: var(--o);
+  box-shadow: 0 0 10px var(--o);
+  animation: none;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.invite__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.invite__hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-dim);
+  line-height: 1.45;
+}
+.invite__hint .mark-x {
+  color: var(--x);
+}
+.invite__hint .mark-o {
+  color: var(--o);
+}
+
+.invite__qr {
+  padding: 10px;
+  background: var(--ink);
+  border-radius: var(--radius-sm);
+  line-height: 0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+.invite__qr img {
+  display: block;
+  border-radius: 4px;
+}
+
+.invite__link {
+  width: 100%;
+}
+.invite__url {
+  width: 100%;
+  padding: 0.7em 0.9em;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--cabinet-deep);
+  color: var(--ink-dim);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.invite__actions {
+  display: flex;
+  gap: var(--step);
+  flex-wrap: wrap;
+  justify-content: center;
+}

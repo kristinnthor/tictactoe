@@ -1,64 +1,65 @@
-# Tic-Tac-Toe — Design & Functionality Spec
+# Tic Tac Toe Arcade
 
-A polished tic-tac-toe (X and O) game with local two-player mode and a computer
-opponent, playable on Android, iOS, and web (PWA). Bilingual Icelandic/English,
-following the device language with a manual override. Bright, kid-friendly
-visual style: rounded cards, playful colors, satisfying animations.
+A colorful, lively tic-tac-toe **PWA** you can install on Android and iOS and play
+with anyone over a shared link or QR code — no login, no account. Built around an
+**arcade-cabinet** visual identity with a retro seven-segment LED scoreboard.
 
-## Game rules
+> Live target: **https://tictactoe.kristinn.eu** · Instructions: **/about**
 
-- 3×3 grid; X always moves first. Players alternate placing their mark in an
-  empty cell.
-- First to get three in a row (horizontal, vertical, or diagonal) wins; a full
-  board with no winner is a draw.
-- The winning line is highlighted; the result triggers a short celebration
-  (confetti) and a result banner.
+## Features
 
-## Game modes
+- **Online realtime play** — invite a friend with a link or QR code; both phones
+  share one live session and moves sync instantly. Server-authoritative moves
+  (validated in Postgres) so the game can't be cheated or desynced.
+- **Pass & play** — two players on one device, fully offline.
+- **Vs computer** — Easy / Medium / Impossible (minimax) opponent. *(in progress)*
+- **Retro LED scoreboard** — seven-segment digits that roll on every score.
+- **Bilingual** — Icelandic + English, following the device language. *(in progress)*
+- **Editable names & persistent scores** across rounds. *(in progress)*
+- **Installable PWA** — add to home screen, works offline, full-screen.
+- Accessible: keyboard focus, ARIA board/status, `prefers-reduced-motion` respected.
 
-1. **Two players, one device** — pass-and-play; player names editable
-   (defaults "Player X" / "Player O").
-2. **Vs computer** — three difficulties:
-   - **Easy:** random valid move.
-   - **Medium:** wins if it can this turn, blocks if the opponent can,
-     otherwise random.
-   - **Impossible:** minimax (with the 3×3 board this is trivially fast);
-     never loses.
-   - Player picks their mark; X still opens, so the computer opens when it
-     holds X.
+## Tech stack
 
-## Screens
+- **React 18 + TypeScript + Vite**, `vite-plugin-pwa` for the manifest + service worker.
+- **Supabase** for realtime multiplayer: an isolated `tictactoe` Postgres schema,
+  `SECURITY DEFINER` RPCs for validated moves, and Realtime for live sync.
+- Pure, unit-tested game engine (`src/lib/game.ts`) shared by every mode.
 
-1. **Home** — logo/title, mode picker (2 players / vs computer), difficulty
-   selector (visible only for vs computer), mark picker, Start button,
-   language toggle (IS/EN), scoreboard summary.
-2. **Game** — the board (large tap targets, ≥64dp cells), current-turn
-   indicator ("X's turn" with the active player's name), move animation (mark
-   scales/pops in), win-line strike-through animation, and buttons:
-   **Play again** (same settings, loser opens next round) and **Home**.
-3. **Score** — session scoreboard (X wins / O wins / draws), persisted locally
-   (`shared_preferences`) so it survives restarts; a "Reset scores" action
-   with confirm.
+## Getting started
 
-## Architecture
+```bash
+npm install
+cp .env.example .env      # fill in your Supabase URL + publishable key
+npm run dev               # http://localhost:5173
+```
 
-- **State:** a pure-Dart `GameEngine` class with no Flutter imports — `board`
-  (`List<int?>` of 9), `currentPlayer`, `move(index)`, `winner`,
-  `winningLine`, `isDraw`, plus the three AI strategies. Fully unit-testable.
-- **UI:** one `ChangeNotifier`/`ValueNotifier` game controller feeding the
-  board widget; screens never contain game logic.
-- **L10n:** `flutter gen-l10n` with `app_en.arb` + `app_is.arb`, identical key
-  sets.
-- **No backend** — everything local; the PWA is a static Flutter web build.
+Online play needs the two `VITE_SUPABASE_*` variables. Without them the app still
+runs in local/offline mode; the "Invite a friend" button is disabled.
 
-## Tests
+### Scripts
 
-- Unit tests for `GameEngine`: all 8 win lines, draw detection, illegal move
-  rejection (occupied cell, move after game over), and "impossible AI never
-  loses" (exhaustive play-out of every game vs a random opponent).
-- Widget test: tapping cells alternates marks; result banner appears on a win.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm test` | Run the unit tests (Vitest) |
+| `npm run build` | Type-check + production build to `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run gen:icons` | Regenerate PWA icons from the SVG source |
 
-## Nice-to-have (later)
+## Backend
 
-- Sound effects + haptics on move/win, dark mode, a 4×4 "big board" variant,
-  and online play between two devices.
+The database schema and RPCs live in [`supabase/migrations`](supabase/migrations).
+They target an isolated `tictactoe` schema so the game never touches other tables
+in the same project. See [`docs/DEPLOY.md`](docs/DEPLOY.md) for hosting and domain setup.
+
+## Project structure
+
+```
+src/
+  lib/        game engine, types, supabase client, online session adapter
+  hooks/      useLocalGame, useOnlineGame
+  components/ Scoreboard (LED), Board, Wordmark, InvitePanel, GameScreen
+  routes/     Home, GamePage (local), OnlineGame, AboutPage
+supabase/migrations/   SQL for the tictactoe schema + RPCs
+```
