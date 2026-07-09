@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import './InvitePanel.css'
+import { useT } from '../lib/i18n'
 
 interface Props {
   inviteUrl: string
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function InvitePanel({ inviteUrl, opponentPresent }: Props) {
+  const { t } = useT()
   const [qr, setQr] = useState<string>('')
   const [copied, setCopied] = useState(false)
 
@@ -50,20 +52,33 @@ export function InvitePanel({ inviteUrl, opponentPresent }: Props) {
       <header className="invite__head">
         <span className={`invite__dot ${opponentPresent ? 'is-on' : ''}`} aria-hidden="true" />
         <h2 className="invite__title">
-          {opponentPresent ? 'Opponent connected' : 'Invite a friend'}
+          {opponentPresent ? t('invite.connected') : t('invite.title')}
         </h2>
       </header>
 
       {!opponentPresent && (
         <>
           <p className="invite__hint">
-            Scan the code or share the link. You’re <b className="mark-x">X</b> — they’ll be{' '}
-            <b className="mark-o">O</b>.
+            {t('invite.hint')
+              .split(/(\{x\}|\{o\})/g)
+              .map((part, i) =>
+                part === '{x}' ? (
+                  <b key={i} className="mark-x">
+                    X
+                  </b>
+                ) : part === '{o}' ? (
+                  <b key={i} className="mark-o">
+                    O
+                  </b>
+                ) : (
+                  <span key={i}>{part}</span>
+                ),
+              )}
           </p>
 
           {qr && (
             <div className="invite__qr">
-              <img src={qr} alt="QR code linking to this game session" width={168} height={168} />
+              <img src={qr} alt={t('invite.qrAlt')} width={168} height={168} />
             </div>
           )}
 
@@ -74,17 +89,17 @@ export function InvitePanel({ inviteUrl, opponentPresent }: Props) {
               readOnly
               value={inviteUrl}
               onFocus={(e) => e.currentTarget.select()}
-              aria-label="Invite link"
+              aria-label={t('invite.linkLabel')}
             />
           </div>
 
           <div className="invite__actions">
             <button type="button" className="btn btn--primary" onClick={copy}>
-              {copied ? 'Copied!' : 'Copy link'}
+              {copied ? t('invite.copied') : t('invite.copy')}
             </button>
             {canShare && (
               <button type="button" className="btn btn--ghost" onClick={share}>
-                Share…
+                {t('invite.share')}
               </button>
             )}
           </div>

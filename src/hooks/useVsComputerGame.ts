@@ -32,6 +32,7 @@ export function useVsComputerGame(
   difficulty: Difficulty,
   humanMark: Mark,
   humanName: string,
+  opponentName = 'Computer',
 ): { view: GameView; actions: GameActions } {
   const aiMark = other(humanMark)
   const [state, setState] = useState<State>(() => ({
@@ -105,10 +106,10 @@ export function useVsComputerGame(
 
   const names = useMemo(
     () => ({
-      x: humanMark === 'X' ? humanName : 'Computer',
-      o: humanMark === 'O' ? humanName : 'Computer',
+      x: humanMark === 'X' ? humanName : opponentName,
+      o: humanMark === 'O' ? humanName : opponentName,
     }),
-    [humanMark, humanName],
+    [humanMark, humanName, opponentName],
   )
 
   const view = useMemo<GameView>(() => {

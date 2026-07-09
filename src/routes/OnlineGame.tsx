@@ -2,19 +2,21 @@ import { Link, useParams } from 'react-router-dom'
 import { GameScreen } from '../components/GameScreen'
 import { InvitePanel } from '../components/InvitePanel'
 import { useOnlineGame } from '../hooks/useOnlineGame'
+import { useT } from '../lib/i18n'
 import './OnlineGame.css'
 
 export function OnlineGame() {
   const { gameId = '' } = useParams()
+  const { t } = useT()
   const { view, actions, meta } = useOnlineGame(gameId)
 
   if (meta.error) {
     return (
       <main className="online-msg">
-        <h1 className="online-msg__title">Game not found</h1>
-        <p className="online-msg__body">{meta.error}</p>
+        <h1 className="online-msg__title">{t('online.notFoundTitle')}</h1>
+        <p className="online-msg__body">{t(meta.error)}</p>
         <Link to="/" className="online-msg__cta">
-          Start a new game →
+          {t('online.startNew')}
         </Link>
       </main>
     )
@@ -24,7 +26,7 @@ export function OnlineGame() {
     return (
       <main className="online-msg">
         <div className="online-msg__loader" aria-hidden="true" />
-        <p className="online-msg__body">Connecting to the session…</p>
+        <p className="online-msg__body">{t('online.connecting')}</p>
       </main>
     )
   }
@@ -34,7 +36,7 @@ export function OnlineGame() {
       <InvitePanel inviteUrl={meta.inviteUrl} opponentPresent={meta.opponentPresent} />
     ) : meta.mySeat === 'spectator' ? (
       <p className="online-spectator" role="status">
-        This game is full — you’re watching as a spectator.
+        {t('online.spectator')}
       </p>
     ) : null
 

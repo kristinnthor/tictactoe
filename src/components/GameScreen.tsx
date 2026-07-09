@@ -5,6 +5,7 @@ import { Wordmark } from './Wordmark'
 import { Scoreboard } from './Scoreboard'
 import { Board } from './Board'
 import { celebrate } from '../lib/celebrate'
+import { useT, type TFunc } from '../lib/i18n'
 import type { GameActions, GameView } from '../lib/types'
 
 interface Props {
@@ -14,39 +15,51 @@ interface Props {
   invite?: ReactNode
 }
 
-function statusMessage(view: GameView): { text: string; tone: 'x' | 'o' | 'neutral' } {
+function statusMessage(view: GameView, t: TFunc): { text: string; tone: 'x' | 'o' | 'neutral' } {
   const { status, turn, mode, mySeat, names } = view
   const mine = (m: 'X' | 'O') => mode === 'online' && mySeat === m
   const nameOf = (m: 'X' | 'O') => (names ? names[m === 'X' ? 'x' : 'o'] : m)
+  const toneOf = (m: 'X' | 'O') => (m === 'X' ? 'x' : 'o') as 'x' | 'o'
 
   switch (status) {
     case 'waiting':
-      return { text: 'Waiting for a second player…', tone: 'neutral' }
+      return { text: t('status.waiting'), tone: 'neutral' }
     case 'x_won':
       return {
-        text: mode === 'online' ? (mine('X') ? 'You win! 🎉' : `${nameOf('X')} wins`) : `${nameOf('X')} wins the round`,
+        text:
+          mode === 'online'
+            ? mine('X')
+              ? t('status.youWin')
+              : t('status.wins', { name: nameOf('X') })
+            : t('status.winsRound', { name: nameOf('X') }),
         tone: 'x',
       }
     case 'o_won':
       return {
-        text: mode === 'online' ? (mine('O') ? 'You win! 🎉' : `${nameOf('O')} wins`) : `${nameOf('O')} wins the round`,
+        text:
+          mode === 'online'
+            ? mine('O')
+              ? t('status.youWin')
+              : t('status.wins', { name: nameOf('O') })
+            : t('status.winsRound', { name: nameOf('O') }),
         tone: 'o',
       }
     case 'draw':
-      return { text: 'Cat’s game — it’s a draw', tone: 'neutral' }
+      return { text: t('status.draw'), tone: 'neutral' }
     default: {
       if (mode === 'online') {
-        if (mySeat === 'spectator') return { text: `${turn} to move`, tone: turn === 'X' ? 'x' : 'o' }
+        if (mySeat === 'spectator') return { text: t('status.toMove', { name: turn }), tone: toneOf(turn) }
         return mine(turn)
-          ? { text: 'Your move', tone: turn === 'X' ? 'x' : 'o' }
-          : { text: 'Opponent’s move', tone: turn === 'X' ? 'x' : 'o' }
+          ? { text: t('status.yourMove'), tone: toneOf(turn) }
+          : { text: t('status.opponentMove'), tone: toneOf(turn) }
       }
-      return { text: `${nameOf(turn)}’s move`, tone: turn === 'X' ? 'x' : 'o' }
+      return { text: t('status.playerMove', { name: nameOf(turn) }), tone: toneOf(turn) }
     }
   }
 }
 
 export function GameScreen({ view, actions, invite }: Props) {
+  const { t } = useT()
   const prev = useRef(view.status)
   const [confirmReset, setConfirmReset] = useState(false)
 
@@ -65,7 +78,7 @@ export function GameScreen({ view, actions, invite }: Props) {
       : view.mySeat === 'X' || view.mySeat === 'O'
         ? view.mySeat === view.turn
         : false
-  const msg = statusMessage(view)
+  const msg = statusMessage(view, t)
   const hasScores = view.scores.x + view.scores.o + view.scores.draws > 0
 
   return (
@@ -98,12 +111,12 @@ export function GameScreen({ view, actions, invite }: Props) {
       <div className="screen__controls">
         {decided ? (
           <button type="button" className="btn btn--primary" onClick={actions.rematch}>
-            Play again
+            {t('game.playAgain')}
           </button>
         ) : (
           view.mode === 'local' && (
             <button type="button" className="btn btn--ghost" onClick={actions.rematch}>
-              Reset board
+              {t('game.resetBoard')}
             </button>
           )
         )}
@@ -121,15 +134,15 @@ export function GameScreen({ view, actions, invite }: Props) {
                   setConfirmReset(false)
                 }}
               >
-                Reset scores?
+                {t('game.resetScoresConfirm')}
               </button>
               <button type="button" className="btn btn--ghost" onClick={() => setConfirmReset(false)}>
-                Cancel
+                {t('game.cancel')}
               </button>
             </span>
           ) : (
             <button type="button" className="btn btn--ghost" onClick={() => setConfirmReset(true)}>
-              Reset scores
+              {t('game.resetScores')}
             </button>
           ))}
       </div>
@@ -137,7 +150,7 @@ export function GameScreen({ view, actions, invite }: Props) {
       {invite}
 
       <Link to="/" className="screen__home">
-        ← Menu
+        {t('game.menu')}
       </Link>
     </main>
   )
