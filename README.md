@@ -13,6 +13,8 @@ with anyone over a shared link or QR code — no login, no account. Built around
   (validated in Postgres) so the game can't be cheated or desynced.
 - **Pass & play** — two players on one device, fully offline.
 - **Vs computer** — Easy / Medium / Impossible (minimax) opponent that never loses.
+- **Vanishing marks** — optional variant: each player keeps only 3 marks, so
+  placing a 4th removes their oldest. Works in every mode.
 - **Retro LED scoreboard** — seven-segment digits that roll on every score.
 - **Bilingual** — Icelandic + English, following the device language, with a toggle.
 - **Editable names & persistent scores** across rounds.
