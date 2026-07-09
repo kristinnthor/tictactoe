@@ -107,8 +107,11 @@ export function useOnlineGame(gameId: string): {
     error,
     mySeat,
     opponentPresent: Boolean(row?.x_player && row?.o_player),
+    // BASE_URL ends with '/', so this covers both root and subpath deploys.
     inviteUrl:
-      typeof window !== 'undefined' ? `${window.location.origin}/online/${gameId}` : null,
+      typeof window !== 'undefined'
+        ? `${window.location.origin}${import.meta.env.BASE_URL}online/${gameId}`
+        : null,
   }
 
   return { view, actions: { play, rematch }, meta }

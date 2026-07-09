@@ -2,8 +2,13 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Where the app is served from. '/' for a custom domain (tictactoe.kristinn.eu);
+// '/tictactoe/' for the GitHub project site. Set via the VITE_BASE_PATH env var.
+const base = process.env.VITE_BASE_PATH || '/'
+
 // https://vitejs.dev/config/
 export default defineConfig({
+  base,
   plugins: [
     react(),
     VitePWA({
@@ -17,8 +22,8 @@ export default defineConfig({
         background_color: '#1A0B2E',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         categories: ['games', 'entertainment'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },

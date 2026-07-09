@@ -38,6 +38,9 @@ jobs:
           echo "VITE_SUPABASE_ANON_KEY=${{ vars.VITE_SUPABASE_ANON_KEY }}" >> .env
 
       - run: npm run build
+        env:
+          # '/tictactoe/' for the project site; set to '/' for a custom domain.
+          VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH }}
 
       # SPA deep-link fallback: GitHub Pages serves 404.html for unknown paths,
       # so make it the app shell (/about, /online/:id, /play load directly).
