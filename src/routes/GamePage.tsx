@@ -15,6 +15,7 @@ export function GamePage() {
     }),
     [params, t],
   )
-  const { view, actions } = useLocalGame(names)
+  const variant = params.get('v') === 'advanced' ? 'advanced' : 'classic'
+  const { view, actions } = useLocalGame(names, variant)
   return <GameScreen view={view} actions={actions} />
 }

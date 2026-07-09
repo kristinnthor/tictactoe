@@ -15,7 +15,8 @@ export function CpuPage() {
   const difficulty: Difficulty = DIFFICULTIES.includes(diffParam) ? diffParam : 'medium'
   const mark: Mark = params.get('mark') === 'O' ? 'O' : 'X'
   const name = params.get('name') || t('names.you')
+  const variant = params.get('v') === 'advanced' ? 'advanced' : 'classic'
 
-  const { view, actions } = useVsComputerGame(difficulty, mark, name, t('names.computer'))
+  const { view, actions } = useVsComputerGame(difficulty, mark, name, t('names.computer'), variant)
   return <GameScreen view={view} actions={actions} />
 }

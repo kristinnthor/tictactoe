@@ -21,6 +21,8 @@ export function Home() {
   const [setup, setSetup] = useState<Setup>(null)
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [advanced, setAdvanced] = useState(false)
+  const v = advanced ? '&v=advanced' : ''
 
   const stored = getNames()
   const [nameX, setNameX] = useState(unset(stored.x))
@@ -33,7 +35,7 @@ export function Home() {
     setError(null)
     setCreating(true)
     try {
-      navigate(`/online/${await startOnlineGame()}`)
+      navigate(`/online/${await startOnlineGame(advanced ? 'advanced' : 'classic')}`)
     } catch {
       setError(t('home.error'))
       setCreating(false)
@@ -44,12 +46,12 @@ export function Home() {
     const x = nameX.trim() || t('names.playerX')
     const o = nameO.trim() || t('names.playerO')
     setNames({ x, o })
-    navigate(`/play?x=${encodeURIComponent(x)}&o=${encodeURIComponent(o)}`)
+    navigate(`/play?x=${encodeURIComponent(x)}&o=${encodeURIComponent(o)}${v}`)
   }
 
   const startCpu = () => {
     const name = you.trim() || t('names.you')
-    navigate(`/cpu?diff=${difficulty}&mark=${mark}&name=${encodeURIComponent(name)}`)
+    navigate(`/cpu?diff=${difficulty}&mark=${mark}&name=${encodeURIComponent(name)}${v}`)
   }
 
   return (
@@ -89,6 +91,22 @@ export function Home() {
               <span className="mode__sub">{t('home.cpu.sub')}</span>
             </button>
           </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={advanced}
+            className={`vanish-toggle ${advanced ? 'is-on' : ''}`}
+            onClick={() => setAdvanced((a) => !a)}
+          >
+            <span className="vanish-toggle__track" aria-hidden="true">
+              <span className="vanish-toggle__thumb" />
+            </span>
+            <span className="vanish-toggle__text">
+              <span className="vanish-toggle__label">{t('variant.advanced')}</span>
+              <span className="vanish-toggle__sub">{t('variant.advanced.sub')}</span>
+            </span>
+          </button>
+
           {error && <p className="home__error" role="alert">{error}</p>}
           <div className="home__foot">
             <Link to="/about" className="home__about">{t('home.howToPlay')}</Link>

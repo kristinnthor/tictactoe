@@ -27,6 +27,10 @@ const en: Record<string, string> = {
   'home.cpu.sub': 'Beat the machine',
   'home.error': 'Couldn’t start an online game. Check your connection and try again.',
 
+  'variant.advanced': 'Vanishing marks',
+  'variant.advanced.sub': '3 marks each — your oldest disappears',
+  'advanced.hint': 'Vanishing marks: you keep only 3 — placing a 4th removes your oldest.',
+
   'setup.local.title': 'Pass & play',
   'setup.cpu.title': 'Vs computer',
   'setup.yourName': 'Your name',
@@ -116,6 +120,10 @@ const is: Record<string, string> = {
   'home.cpu.label': 'Á móti tölvu',
   'home.cpu.sub': 'Sigraðu vélina',
   'home.error': 'Tókst ekki að hefja netleik. Athugaðu tenginguna og reyndu aftur.',
+
+  'variant.advanced': 'Hverfandi tákn',
+  'variant.advanced.sub': '3 tákn hvor — elsta táknið hverfur',
+  'advanced.hint': 'Hverfandi tákn: þú heldur aðeins 3 — fjórða táknið fjarlægir það elsta.',
 
   'setup.local.title': 'Skiptast á',
   'setup.cpu.title': 'Á móti tölvu',

@@ -21,6 +21,12 @@ export interface OnlineMeta {
 }
 
 function rowToView(row: GameRow, mySeat: Seat | null): GameView {
+  // The mark about to vanish belongs to the current mover once they hold 3.
+  const queue = row.turn === 'X' ? row.x_cells : row.o_cells
+  const vanishingCell =
+    row.variant === 'advanced' && row.status === 'playing' && (queue?.length ?? 0) >= 3
+      ? queue[0]
+      : null
   return {
     mode: 'online',
     board: row.board,
@@ -31,12 +37,14 @@ function rowToView(row: GameRow, mySeat: Seat | null): GameView {
     round: row.round,
     mySeat,
     opponentPresent: Boolean(row.x_player && row.o_player),
+    variant: row.variant,
+    vanishingCell,
   }
 }
 
 /** Create a fresh online session and return its id. */
-export async function startOnlineGame(): Promise<string> {
-  return createGame(getPlayerId())
+export async function startOnlineGame(variant: 'classic' | 'advanced' = 'classic'): Promise<string> {
+  return createGame(getPlayerId(), variant)
 }
 
 export function useOnlineGame(gameId: string): {

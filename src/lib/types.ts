@@ -1,4 +1,4 @@
-import type { Board, Mark } from './game'
+import type { Board, Mark, Variant } from './game'
 
 export type GameStatus = 'waiting' | 'playing' | 'x_won' | 'o_won' | 'draw'
 
@@ -19,6 +19,10 @@ export interface GameView {
   names?: { x: string; o: string }
   /** When true, the board is not interactive (e.g. the CPU is thinking). */
   inputLocked?: boolean
+  /** Which variant is being played. */
+  variant?: Variant
+  /** Advanced only: the cell that will vanish on the current mover's next move. */
+  vanishingCell?: number | null
 }
 
 /** Actions the view can invoke. */
@@ -29,4 +33,4 @@ export interface GameActions {
   resetScores?: () => void
 }
 
-export type { Board, Mark }
+export type { Board, Mark, Variant }
