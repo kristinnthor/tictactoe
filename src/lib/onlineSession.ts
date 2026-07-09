@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Board, Mark } from './game'
+import type { Board, Mark, Variant } from './game'
 import type { GameStatus } from './types'
 
 export type Seat = Mark | 'spectator'
@@ -17,6 +17,9 @@ export interface GameRow {
   o_score: number
   draws: number
   round: number
+  variant: Variant
+  x_cells: number[]
+  o_cells: number[]
 }
 
 function client() {
@@ -24,8 +27,14 @@ function client() {
   return supabase
 }
 
-export async function createGame(playerId: string): Promise<string> {
-  const { data, error } = await client().rpc('ttt_create_game', { p_player: playerId })
+export async function createGame(
+  playerId: string,
+  variant: Variant = 'classic',
+): Promise<string> {
+  const { data, error } = await client().rpc('ttt_create_game', {
+    p_player: playerId,
+    p_variant: variant,
+  })
   if (error) throw error
   return data as string
 }

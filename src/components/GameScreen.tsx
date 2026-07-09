@@ -99,6 +99,10 @@ export function GameScreen({ view, actions, invite }: Props) {
         {msg.text}
       </p>
 
+      {view.variant === 'advanced' && (
+        <p className="screen__hint">{t('advanced.hint')}</p>
+      )}
+
       <Board
         board={view.board}
         turn={view.turn}
@@ -106,6 +110,7 @@ export function GameScreen({ view, actions, invite }: Props) {
         winningLine={view.winningLine}
         canPlay={canPlay}
         onPlay={actions.play}
+        vanishingCell={view.vanishingCell}
       />
 
       <div className="screen__controls">

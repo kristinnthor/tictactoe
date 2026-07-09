@@ -1,9 +1,15 @@
 import { describe, it, expect } from 'vitest'
-import { applyMove, emptyBoard, evaluate, type Board, type Mark } from './game'
-import { chooseImpossible, chooseMove } from './ai'
+import { applyMove, emptyBoard, evaluate, newState, play, type Board, type GameState, type Mark } from './game'
+import { chooseImpossible, chooseMove, chooseMoveAdvanced } from './ai'
 
 const b = (s: string): Board => s.split('').map((c) => (c === '.' ? '' : c)) as Board
 const other = (m: Mark): Mark => (m === 'X' ? 'O' : 'X')
+
+const runAdvanced = (moves: Array<[Mark, number]>): GameState => {
+  let state = newState()
+  for (const [mark, cell] of moves) state = play(state, cell, mark, 'advanced')!.state
+  return state
+}
 
 describe('medium strategy', () => {
   it('takes an immediate winning move', () => {
@@ -45,5 +51,25 @@ describe('impossible strategy', () => {
 
     play(emptyBoard(), 'X', 'X') // AI opens as X
     play(emptyBoard(), 'X', 'O') // AI is O, opponent opens
+  })
+})
+
+describe('advanced (vanishing) impossible strategy', () => {
+  it('takes an immediate winning move', () => {
+    // X: 0,1 (2 marks) — playing 2 completes the top row, no vanish.
+    const s = runAdvanced([['X', 0], ['O', 5], ['X', 1], ['O', 6]])
+    expect(chooseMoveAdvanced(s, 'X', 'impossible')).toBe(2)
+  })
+
+  it('blocks the opponent’s immediate winning move', () => {
+    // O threatens 0,1 -> 2. X must block at 2.
+    const s = runAdvanced([['X', 4], ['O', 0], ['X', 8], ['O', 1]])
+    expect(chooseMoveAdvanced(s, 'X', 'impossible')).toBe(2)
+  })
+
+  it('always returns a legal (empty) cell', () => {
+    const s = runAdvanced([['X', 0], ['O', 4], ['X', 8], ['O', 2]])
+    const move = chooseMoveAdvanced(s, 'X', 'impossible')
+    expect(s.board[move]).toBe('')
   })
 })

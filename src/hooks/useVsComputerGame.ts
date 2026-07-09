@@ -1,11 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { applyMove, emptyBoard, evaluate, nextTurn, type Board, type Mark } from '../lib/game'
-import { chooseMove, type Difficulty } from '../lib/ai'
+import {
+  evaluateVariant,
+  newState,
+  nextToVanish,
+  nextTurn,
+  play,
+  type GameState,
+  type Mark,
+  type Variant,
+} from '../lib/game'
+import { chooseMove, chooseMoveAdvanced, type Difficulty } from '../lib/ai'
 import type { GameActions, GameStatus, GameView } from '../lib/types'
 import { getScores, setScores, ZERO_SCORES, type Scores } from '../lib/prefs'
 
 interface State {
-  board: Board
+  game: GameState
   turn: Mark
   scores: Scores
   round: number
@@ -13,18 +22,11 @@ interface State {
 
 const other = (m: Mark): Mark => (m === 'X' ? 'O' : 'X')
 
-function statusOf(board: Board): GameStatus {
-  const o = evaluate(board)
+function statusOf(game: GameState, variant: Variant): GameStatus {
+  const o = evaluateVariant(game.board, variant)
   if (o.kind === 'win') return o.winner === 'X' ? 'x_won' : 'o_won'
   if (o.kind === 'draw') return 'draw'
   return 'playing'
-}
-
-function scoredAfter(scores: Scores, board: Board): Scores {
-  const o = evaluate(board)
-  if (o.kind === 'win') return { ...scores, [o.winner === 'X' ? 'x' : 'o']: scores[o.winner === 'X' ? 'x' : 'o'] + 1 }
-  if (o.kind === 'draw') return { ...scores, draws: scores.draws + 1 }
-  return scores
 }
 
 /** Single-player vs CPU. X always opens (CPU opens when it holds X). */
@@ -33,68 +35,65 @@ export function useVsComputerGame(
   humanMark: Mark,
   humanName: string,
   opponentName = 'Computer',
+  variant: Variant = 'classic',
 ): { view: GameView; actions: GameActions } {
   const aiMark = other(humanMark)
   const [state, setState] = useState<State>(() => ({
-    board: emptyBoard(),
+    game: newState(),
     turn: 'X',
-    scores: getScores('cpu'),
+    scores: getScores('cpu', variant),
     round: 1,
   }))
   const timer = useRef<number | null>(null)
 
   useEffect(() => {
-    setScores('cpu', state.scores)
-  }, [state.scores])
+    setScores('cpu', state.scores, variant)
+  }, [state.scores, variant])
 
-  const commit = (board: Board, prevTurn: Mark) =>
+  const applyMoveFor = (mover: Mark) => (cell: number) =>
     setState((s) => {
-      const outcome = evaluate(board)
+      if (s.turn !== mover) return s
+      const res = play(s.game, cell, mover, variant)
+      if (!res) return s
+      const outcome = evaluateVariant(res.state.board, variant)
+      const scores = { ...s.scores }
+      if (outcome.kind === 'win') {
+        if (outcome.winner === 'X') scores.x += 1
+        else scores.o += 1
+      } else if (outcome.kind === 'draw') {
+        scores.draws += 1
+      }
       return {
         ...s,
-        board,
-        turn: outcome.kind === 'playing' ? nextTurn(prevTurn) : prevTurn,
-        scores: scoredAfter(s.scores, board),
+        game: res.state,
+        turn: outcome.kind === 'playing' ? nextTurn(mover) : mover,
+        scores,
       }
     })
 
-  const play = useCallback(
-    (cell: number) => {
-      setState((s) => {
-        if (s.turn !== humanMark) return s
-        const next = applyMove(s.board, cell, humanMark)
-        if (!next) return s
-        const outcome = evaluate(next)
-        return {
-          ...s,
-          board: next,
-          turn: outcome.kind === 'playing' ? aiMark : humanMark,
-          scores: scoredAfter(s.scores, next),
-        }
-      })
-    },
-    [humanMark, aiMark],
-  )
+  const play_ = useCallback(applyMoveFor(humanMark), [humanMark, variant])
 
   // Drive the CPU whenever it's its turn.
   useEffect(() => {
     if (state.turn !== aiMark) return
-    if (statusOf(state.board) !== 'playing') return
+    if (statusOf(state.game, variant) !== 'playing') return
     timer.current = window.setTimeout(() => {
-      const move = chooseMove(state.board, aiMark, difficulty)
-      const next = applyMove(state.board, move, aiMark)
-      if (next) commit(next, aiMark)
+      const move =
+        variant === 'advanced'
+          ? chooseMoveAdvanced(state.game, aiMark, difficulty)
+          : chooseMove(state.game.board, aiMark, difficulty)
+      applyMoveFor(aiMark)(move)
     }, 480)
     return () => {
       if (timer.current) window.clearTimeout(timer.current)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.board, state.turn, aiMark, difficulty])
+  }, [state.game, state.turn, aiMark, difficulty, variant])
 
   const rematch = useCallback(() => {
     setState((s) => ({
       ...s,
-      board: emptyBoard(),
+      game: newState(),
       turn: s.round % 2 === 1 ? 'O' : 'X',
       round: s.round + 1,
     }))
@@ -113,21 +112,24 @@ export function useVsComputerGame(
   )
 
   const view = useMemo<GameView>(() => {
-    const win = evaluate(state.board)
+    const outcome = evaluateVariant(state.game.board, variant)
+    const status = statusOf(state.game, variant)
     return {
       mode: 'local',
-      board: state.board,
+      board: state.game.board,
       turn: state.turn,
-      status: statusOf(state.board),
-      winningLine: win.kind === 'win' ? win.line : null,
+      status,
+      winningLine: outcome.kind === 'win' ? outcome.line : null,
       scores: state.scores,
       round: state.round,
       mySeat: null,
       opponentPresent: true,
       names,
-      inputLocked: state.turn === aiMark && statusOf(state.board) === 'playing',
+      inputLocked: state.turn === aiMark && status === 'playing',
+      variant,
+      vanishingCell: status === 'playing' ? nextToVanish(state.game, state.turn, variant) : null,
     }
-  }, [state, names, aiMark])
+  }, [state, names, aiMark, variant])
 
-  return { view, actions: { play, rematch, resetScores } }
+  return { view, actions: { play: play_, rematch, resetScores } }
 }

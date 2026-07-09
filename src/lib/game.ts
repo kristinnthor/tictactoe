@@ -64,3 +64,70 @@ export function applyMove(board: Board, cell: number, mark: Mark): Board | null 
   next[cell] = mark
   return next
 }
+
+// ---------------------------------------------------------------------------
+// Vanishing-marks variant
+// ---------------------------------------------------------------------------
+
+export type Variant = 'classic' | 'advanced'
+export const MAX_MARKS = 3
+
+/** Advanced-aware game state: the board plus each player's cells in placement
+ *  order (oldest first). Classic play ignores the queues. */
+export interface GameState {
+  board: Board
+  xCells: number[]
+  oCells: number[]
+}
+
+export function newState(): GameState {
+  return { board: emptyBoard(), xCells: [], oCells: [] }
+}
+
+/** Variant-aware evaluation: no draws exist in advanced (the board never fills). */
+export function evaluateVariant(board: Board, variant: Variant): Outcome {
+  const win = findWinner(board)
+  if (win) return { kind: 'win', winner: win.winner, line: win.line }
+  if (variant === 'classic' && isFull(board)) return { kind: 'draw' }
+  return { kind: 'playing' }
+}
+
+/**
+ * Apply a move immutably. Returns the next state and the cell that vanished
+ * (advanced only), or null if the move is illegal.
+ */
+export function play(
+  state: GameState,
+  cell: number,
+  mark: Mark,
+  variant: Variant,
+): { state: GameState; removed: number | null } | null {
+  if (cell < 0 || cell > 8) return null
+  if (state.board[cell] !== '') return null
+  if (evaluateVariant(state.board, variant).kind !== 'playing') return null
+
+  const board = state.board.slice()
+  board[cell] = mark
+  const queue = (mark === 'X' ? state.xCells : state.oCells).slice()
+  queue.push(cell)
+
+  let removed: number | null = null
+  if (variant === 'advanced' && queue.length > MAX_MARKS) {
+    removed = queue.shift() ?? null // oldest
+    if (removed !== null) board[removed] = ''
+  }
+
+  const next: GameState =
+    mark === 'X'
+      ? { board, xCells: queue, oCells: state.oCells.slice() }
+      : { board, xCells: state.xCells.slice(), oCells: queue }
+  return { state: next, removed }
+}
+
+/** The cell that will vanish if `mark` plays now (advanced + already at the cap),
+ *  else null. Drives the "about to vanish" UI cue. */
+export function nextToVanish(state: GameState, mark: Mark, variant: Variant): number | null {
+  if (variant !== 'advanced') return null
+  const queue = mark === 'X' ? state.xCells : state.oCells
+  return queue.length >= MAX_MARKS ? queue[0] : null
+}

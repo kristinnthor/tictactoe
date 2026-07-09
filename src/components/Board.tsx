@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import './Board.css'
 import type { Board as BoardT, GameStatus, Mark } from '../lib/types'
 
@@ -9,6 +10,8 @@ interface Props {
   /** Whether this device may move right now. */
   canPlay: boolean
   onPlay: (cell: number) => void
+  /** Advanced only: the cell about to vanish on the current mover's next move. */
+  vanishingCell?: number | null
 }
 
 function Glyph({ mark }: { mark: Mark }) {
@@ -27,9 +30,29 @@ function Glyph({ mark }: { mark: Mark }) {
   )
 }
 
-export function Board({ board, turn, status, winningLine, canPlay, onPlay }: Props) {
+export function Board({ board, turn, status, winningLine, canPlay, onPlay, vanishingCell }: Props) {
   const decided = status !== 'playing' && status !== 'waiting'
   const win = winningLine ?? []
+
+  // Track marks that just disappeared so we can fade them out.
+  const prev = useRef(board)
+  const [fading, setFading] = useState<{ index: number; mark: Mark }[]>([])
+  useEffect(() => {
+    const gone: { index: number; mark: Mark }[] = []
+    for (let i = 0; i < 9; i++) {
+      if (prev.current[i] !== '' && board[i] === '') {
+        gone.push({ index: i, mark: prev.current[i] as Mark })
+      }
+    }
+    prev.current = board
+    if (gone.length === 0) return
+    setFading((f) => [...f, ...gone])
+    const t = setTimeout(
+      () => setFading((f) => f.filter((x) => !gone.some((g) => g.index === x.index))),
+      500,
+    )
+    return () => clearTimeout(t)
+  }, [board])
 
   return (
     <div
@@ -41,6 +64,8 @@ export function Board({ board, turn, status, winningLine, canPlay, onPlay }: Pro
         const filled = cell !== ''
         const isWin = win.includes(i)
         const interactive = canPlay && !filled && status === 'playing'
+        const isVanishing = vanishingCell === i && filled
+        const fade = fading.find((x) => x.index === i)
         const row = Math.floor(i / 3) + 1
         const col = (i % 3) + 1
         return (
@@ -49,11 +74,11 @@ export function Board({ board, turn, status, winningLine, canPlay, onPlay }: Pro
             type="button"
             className={`cell ${filled ? `cell--${cell.toLowerCase()}` : ''} ${
               isWin ? 'cell--win' : ''
-            } ${decided && !isWin ? 'cell--dim' : ''}`}
+            } ${isVanishing ? 'cell--vanishing' : ''} ${decided && !isWin ? 'cell--dim' : ''}`}
             role="gridcell"
             aria-label={
               filled
-                ? `Row ${row}, column ${col}: ${cell}`
+                ? `Row ${row}, column ${col}: ${cell}${isVanishing ? ', vanishes next' : ''}`
                 : `Row ${row}, column ${col}: empty${interactive ? `, place ${turn}` : ''}`
             }
             aria-disabled={!interactive}
@@ -65,11 +90,18 @@ export function Board({ board, turn, status, winningLine, canPlay, onPlay }: Pro
                 <Glyph mark={cell as Mark} />
               </span>
             ) : (
-              interactive && (
-                <span className={`cell__preview cell__preview--${turn.toLowerCase()}`} aria-hidden="true">
-                  <Glyph mark={turn} />
-                </span>
-              )
+              <>
+                {fade && (
+                  <span className="cell__vanish" aria-hidden="true">
+                    <Glyph mark={fade.mark} />
+                  </span>
+                )}
+                {interactive && (
+                  <span className={`cell__preview cell__preview--${turn.toLowerCase()}`} aria-hidden="true">
+                    <Glyph mark={turn} />
+                  </span>
+                )}
+              </>
             )}
           </button>
         )
@@ -81,7 +113,6 @@ export function Board({ board, turn, status, winningLine, canPlay, onPlay }: Pro
 
 /** A neon sweep drawn across the three winning cells. */
 function WinStrike({ line }: { line: number[] }) {
-  // Cell centers in a 0..3 grid mapped to percentages.
   const center = (i: number) => ({
     x: ((i % 3) + 0.5) * (100 / 3),
     y: (Math.floor(i / 3) + 0.5) * (100 / 3),
