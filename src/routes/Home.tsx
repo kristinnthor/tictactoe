@@ -10,7 +10,7 @@ import { marksFor, type Mark } from '../lib/game'
 import type { Difficulty } from '../lib/ai'
 import './Home.css'
 
-type Setup = null | 'local' | 'cpu'
+type Setup = null | 'local' | 'cpu' | 'online'
 
 export function Home() {
   const navigate = useNavigate()
@@ -38,7 +38,8 @@ export function Home() {
     setError(null)
     setCreating(true)
     try {
-      navigate(`/online/${await startOnlineGame(advanced ? 'advanced' : 'classic')}`)
+      const id = await startOnlineGame(advanced ? 'advanced' : 'classic', players)
+      navigate(`/online/${id}`)
     } catch {
       setError(t('home.error'))
       setCreating(false)
@@ -78,13 +79,11 @@ export function Home() {
             <button
               type="button"
               className="mode mode--online"
-              onClick={invite}
-              disabled={!isOnlineConfigured || creating}
+              onClick={() => setSetup('online')}
+              disabled={!isOnlineConfigured}
             >
               <span className="mode__icon" aria-hidden="true">⚡</span>
-              <span className="mode__label">
-                {creating ? t('home.online.starting') : t('home.online.label')}
-              </span>
+              <span className="mode__label">{t('home.online.label')}</span>
               <span className="mode__sub">
                 {isOnlineConfigured ? t('home.online.sub') : t('home.online.unavailable')}
               </span>
@@ -124,6 +123,30 @@ export function Home() {
             <LanguageToggle />
           </div>
         </>
+      )}
+
+      {setup === 'online' && (
+        <form className="setup" onSubmit={(e) => { e.preventDefault(); invite() }}>
+          <h2 className="setup__title">{t('home.online.label')}</h2>
+          <fieldset className="setup__group">
+            <legend className="setup__label">{t('setup.players')}</legend>
+            <div className="segmented">
+              {[2, 3, 4].map((n) => (
+                <button type="button" key={n} className={`seg ${players === n ? 'is-on' : ''}`} onClick={() => setPlayers(n)} aria-pressed={players === n}>
+                  {n}
+                </button>
+              ))}
+            </div>
+            <span className="setup__hint">{t('setup.boardSize', { n: players + 1 })}</span>
+          </fieldset>
+          {error && <p className="home__error" role="alert">{error}</p>}
+          <div className="setup__actions">
+            <button type="button" className="btn btn--ghost" onClick={() => { setSetup(null); setError(null) }}>{t('setup.back')}</button>
+            <button type="submit" className="btn btn--primary" disabled={creating}>
+              {creating ? t('home.online.starting') : t('setup.createGame')}
+            </button>
+          </div>
+        </form>
       )}
 
       {setup === 'local' && (

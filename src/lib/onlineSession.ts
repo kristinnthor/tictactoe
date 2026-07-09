@@ -40,10 +40,12 @@ function client() {
 export async function createGame(
   playerId: string,
   variant: Variant = 'classic',
+  players = 2,
 ): Promise<string> {
   const { data, error } = await client().rpc('ttt_create_game', {
     p_player: playerId,
     p_variant: variant,
+    p_players: players,
   })
   if (error) throw error
   return data as string

@@ -25,7 +25,7 @@ function statusMessage(view: GameView, t: TFunc): { text: string; tone: Tone } {
 
   switch (status) {
     case 'waiting':
-      return { text: t('status.waiting'), tone: 'neutral' }
+      return { text: t(view.players > 2 ? 'status.waitingMulti' : 'status.waiting'), tone: 'neutral' }
     case 'won': {
       const w = winner ?? turn
       const text =

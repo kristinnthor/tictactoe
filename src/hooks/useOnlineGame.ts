@@ -71,8 +71,9 @@ function rowToView(row: GameRow, mySeat: Seat | null): GameView {
 /** Create a fresh online session and return its id. */
 export async function startOnlineGame(
   variant: 'classic' | 'advanced' = 'classic',
+  players = 2,
 ): Promise<string> {
-  return createGame(getPlayerId(), variant)
+  return createGame(getPlayerId(), variant, players)
 }
 
 export function useOnlineGame(gameId: string): {
