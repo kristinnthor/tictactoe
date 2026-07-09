@@ -102,6 +102,14 @@ a {
   text-underline-offset: 3px;
 }
 
+/* Player-colored inline text, used across screens */
+.mark-x {
+  color: var(--x);
+}
+.mark-o {
+  color: var(--o);
+}
+
 button {
   font-family: var(--font-ui);
   cursor: pointer;
