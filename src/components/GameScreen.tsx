@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import './GameScreen.css'
 import { Wordmark } from './Wordmark'
 import { Scoreboard } from './Scoreboard'
@@ -100,6 +101,10 @@ export function GameScreen({ view, actions, invite }: Props) {
       </div>
 
       {invite}
+
+      <Link to="/" className="screen__home">
+        ← Menu
+      </Link>
     </main>
   )
 }
