@@ -67,3 +67,7 @@ src/
   routes/     Home, GamePage (local), OnlineGame, AboutPage
 supabase/migrations/   SQL for the tictactoe schema + RPCs
 ```
+
+## License
+
+Released under the [MIT License](LICENSE).
